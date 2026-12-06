@@ -1,0 +1,29 @@
+--- a/src/main/java/io/papermc/paper/registry/set/NamedRegistryKeySetImpl.java
++++ b/src/main/java/io/papermc/paper/registry/set/NamedRegistryKeySetImpl.java
+@@ -1,6 +_,7 @@
+ package io.papermc.paper.registry.set;
+ 
+ import com.google.common.collect.ImmutableList;
++import com.google.common.collect.Iterables;
+ import io.papermc.paper.adventure.PaperAdventure;
+ import io.papermc.paper.registry.PaperRegistries;
+ import io.papermc.paper.registry.RegistryAccess;
+@@ -48,8 +_,7 @@
+     }
+ 
+     @Override
+-    public @Unmodifiable Collection<T> resolve() {
+-        final Registry<T> registry = RegistryAccess.registryAccess().getRegistry(this.registryKey());
++    public @Unmodifiable Collection<T> resolve(final Registry<T> registry) {
+         final ImmutableList.Builder<T> builder = ImmutableList.builder();
+         for (final Holder<M> holder : this.namedSet) {
+             builder.add(registry.getOrThrow(PaperAdventure.asAdventure(((Holder.Reference<?>) holder).key().identifier())));
+@@ -64,7 +_,7 @@
+ 
+     @Override
+     public Set<T> getValues() {
+-        return Set.copyOf(this.resolve());
++        return Set.copyOf(this.resolve(RegistryAccess.registryAccess().getRegistry(this.registryKey())));
+     }
+ 
+     @Override

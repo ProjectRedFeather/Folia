@@ -1,0 +1,58 @@
+--- a/net/minecraft/server/network/ServerHandshakePacketListenerImpl.java
++++ b/net/minecraft/server/network/ServerHandshakePacketListenerImpl.java
+@@ -76,16 +_,6 @@
+         // Paper end
+     }
+ 
+-    // Paper start - configurable kick message
+-    private static net.kyori.adventure.text.Component withServerVersion(final net.kyori.adventure.text.Component message) {
+-        final String version = SharedConstants.getCurrentVersion().name();
+-        if (message instanceof final net.kyori.adventure.text.TranslatableComponent translatable && translatable.arguments().isEmpty()) {
+-            return translatable.arguments(net.kyori.adventure.text.Component.text(version));
+-        }
+-        return message.replaceText(builder -> builder.matchLiteral("%s").replacement(version));
+-    }
+-    // Paper end - configurable kick message
+-
+     private void beginLogin(ClientIntentionPacket packet, final boolean transfer) { // Paper - remove packet final
+         this.connection.setupOutboundProtocol(LoginProtocols.CLIENTBOUND);
+         // Paper start - Connection throttle
+@@ -122,9 +_,9 @@
+         if (packet.protocolVersion() != SharedConstants.getCurrentVersion().protocolVersion()) {
+             net.kyori.adventure.text.Component adventureReason; // Paper - Fix hex colors not working in some kick messages
+             if (packet.protocolVersion() < SharedConstants.getCurrentVersion().protocolVersion()) { // Spigot - SPIGOT-7546: Handle version check correctly for outdated client message
+-                adventureReason = withServerVersion(io.papermc.paper.configuration.GlobalConfiguration.get().messages.kick.outdatedClient); // Paper - configurable kick message
++                adventureReason = net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection().deserialize(java.text.MessageFormat.format(org.spigotmc.SpigotConfig.outdatedClientMessage.replaceAll("'", "''"), SharedConstants.getCurrentVersion().name())); // Spigot // Paper - Fix hex colors not working in some kick messages
+             } else {
+-                adventureReason = withServerVersion(io.papermc.paper.configuration.GlobalConfiguration.get().messages.kick.outdatedServer); // Paper - configurable kick message
++                adventureReason = net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection().deserialize(java.text.MessageFormat.format(org.spigotmc.SpigotConfig.outdatedServerMessage.replaceAll("'", "''"), SharedConstants.getCurrentVersion().name())); // Spigot // Paper - Fix hex colors not working in some kick messages
+             }
+             Component reason = io.papermc.paper.adventure.PaperAdventure.asVanilla(adventureReason); // Paper - Fix hex colors not working in some kick messages
+ 
+@@ -133,7 +_,7 @@
+         } else {
+             this.connection.setupInboundProtocol(LoginProtocols.SERVERBOUND, new ServerLoginPacketListenerImpl(this.server, this.connection, transfer));
+             // Paper start - PlayerHandshakeEvent
+-            boolean proxyLogicEnabled = io.papermc.paper.configuration.GlobalConfiguration.get().proxies.bungeeCord.enabled;
++            boolean proxyLogicEnabled = org.spigotmc.SpigotConfig.bungee;
+             boolean handledByEvent = false;
+             // Try and handle the handshake through the event
+             if (com.destroystokyo.paper.event.player.PlayerHandshakeEvent.getHandlerList().getRegisteredListeners().length != 0) { // Hello? Can you hear me?
+@@ -169,7 +_,7 @@
+             // Spigot start
+             String[] split = packet.hostName().split("\00");
+             if (!handledByEvent && proxyLogicEnabled) { // Paper
+-                // if (io.papermc.paper.configuration.GlobalConfiguration.get().proxies.bungeeCord.enabled) { // Paper - comment out, we check above!
++                // if (org.spigotmc.SpigotConfig.bungee) { // Paper - comment out, we check above!
+                 if ((split.length == 3 || split.length == 4) && (ServerHandshakePacketListenerImpl.BYPASS_HOSTCHECK || ServerHandshakePacketListenerImpl.HOST_PATTERN.matcher(split[1]).matches())) { // Paper - Add bypass host check
+                     // Paper start - Unix domain socket support
+                     java.net.SocketAddress socketAddress = this.connection.getRemoteAddress();
+@@ -187,7 +_,7 @@
+                     this.connection.spoofedProfile = ServerHandshakePacketListenerImpl.gson.fromJson(split[3], com.mojang.authlib.properties.Property[].class);
+                 }
+             } else if ((split.length == 3 || split.length == 4) && (ServerHandshakePacketListenerImpl.HOST_PATTERN.matcher(split[1]).matches())) {
+-                Component message = Component.literal("Unknown data in login hostname, did you forget to enable proxies.bungee-cord in paper-global.yml?");
++                Component message = Component.literal("Unknown data in login hostname, did you forget to enable BungeeCord in spigot.yml?");
+                 this.connection.send(new ClientboundLoginDisconnectPacket(message));
+                 this.connection.disconnect(message);
+             }

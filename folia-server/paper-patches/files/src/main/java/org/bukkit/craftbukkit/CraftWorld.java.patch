@@ -1,0 +1,21 @@
+--- a/src/main/java/org/bukkit/craftbukkit/CraftWorld.java
++++ b/src/main/java/org/bukkit/craftbukkit/CraftWorld.java
+@@ -1571,14 +_,11 @@
+     }
+ 
+     public final int getSpawnLimitUnsafe(final SpawnCategory spawnCategory) {
+-        final int limit = this.spawnCategoryLimit.getOrDefault(spawnCategory, -1);
+-        if (limit >= 0) {
+-            return limit;
++        int limit = this.spawnCategoryLimit.getOrDefault(spawnCategory, -1);
++        if (limit < 0) {
++            limit = this.server.getSpawnLimitUnsafe(spawnCategory);
+         }
+-
+-        final net.minecraft.world.entity.MobCategory category = CraftSpawnCategory.toNMS(spawnCategory);
+-        final int configured = this.world.paperConfig().entities.spawning.spawnLimits.getInt(category);
+-        return configured >= 0 ? configured : category.getMaxInstancesPerChunk();
++        return limit;
+     }
+ 
+     @Override

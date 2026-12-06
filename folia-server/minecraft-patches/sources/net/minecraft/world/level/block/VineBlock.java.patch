@@ -1,0 +1,11 @@
+--- a/net/minecraft/world/level/block/VineBlock.java
++++ b/net/minecraft/world/level/block/VineBlock.java
+@@ -171,7 +_,7 @@
+     @Override
+     protected void randomTick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+         if (level.getGameRules().get(GameRules.SPREAD_VINES)) {
+-            if (random.nextFloat() < (level.paperConfig().growthModifiers.vine / (100.0F * 4))) { // Spigot - SPIGOT-7159: Better modifier resolution
++            if (random.nextFloat() < (level.spigotConfig.vineModifier / (100.0F * 4))) { // Spigot - SPIGOT-7159: Better modifier resolution
+                 Direction testDirection = Direction.getRandom(random);
+                 BlockPos abovePos = pos.above();
+                 if (testDirection.getAxis().isHorizontal() && !state.getValue(getPropertyForFace(testDirection))) {

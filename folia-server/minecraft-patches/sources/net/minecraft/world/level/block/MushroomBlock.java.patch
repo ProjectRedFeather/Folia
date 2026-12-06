@@ -1,0 +1,11 @@
+--- a/net/minecraft/world/level/block/MushroomBlock.java
++++ b/net/minecraft/world/level/block/MushroomBlock.java
+@@ -38,7 +_,7 @@
+ 
+     @Override
+     protected void randomTick(final BlockState state, final ServerLevel level, BlockPos pos, final RandomSource random) {
+-        if (random.nextFloat() < (level.paperConfig().growthModifiers.mushroom / (100.0F * 25))) { // Spigot - SPIGOT-7159: Better modifier resolution
++        if (random.nextFloat() < (level.spigotConfig.mushroomModifier / (100.0F * 25))) { // Spigot - SPIGOT-7159: Better modifier resolution
+             if (!canSpread(level, pos)) {
+                 return;
+             }

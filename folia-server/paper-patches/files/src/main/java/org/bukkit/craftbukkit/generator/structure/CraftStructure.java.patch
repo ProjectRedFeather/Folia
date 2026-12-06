@@ -1,0 +1,45 @@
+--- a/src/main/java/org/bukkit/craftbukkit/generator/structure/CraftStructure.java
++++ b/src/main/java/org/bukkit/craftbukkit/generator/structure/CraftStructure.java
+@@ -1,6 +_,6 @@
+ package org.bukkit.craftbukkit.generator.structure;
+ 
+-import io.papermc.paper.util.HolderableElement;
++import io.papermc.paper.util.Holderable;
+ import net.minecraft.core.Holder;
+ import net.minecraft.core.registries.Registries;
+ import org.bukkit.NamespacedKey;
+@@ -8,7 +_,7 @@
+ import org.bukkit.generator.structure.Structure;
+ import org.bukkit.generator.structure.StructureType;
+ 
+-public class CraftStructure extends Structure implements HolderableElement<net.minecraft.world.level.levelgen.structure.Structure, Structure> {
++public class CraftStructure extends Structure implements Holderable<net.minecraft.world.level.levelgen.structure.Structure> {
+ 
+     public static Structure minecraftToBukkit(net.minecraft.world.level.levelgen.structure.Structure minecraft) {
+         return CraftRegistry.minecraftToBukkit(minecraft, Registries.STRUCTURE);
+@@ -44,21 +_,21 @@
+ 
+     @Override
+     public NamespacedKey getKey() {
+-        return HolderableElement.super.getKey();
++        return Holderable.super.getKey();
+     }
+ 
+     @Override
+     public int hashCode() {
+-        return HolderableElement.super.implHashCode();
++        return Holderable.super.implHashCode();
+     }
+ 
+     @Override
+     public boolean equals(final Object obj) {
+-        return HolderableElement.super.implEquals(obj);
++        return Holderable.super.implEquals(obj);
+     }
+ 
+     @Override
+     public String toString() {
+-        return HolderableElement.super.implToString();
++        return Holderable.super.implToString();
+     }
+ }

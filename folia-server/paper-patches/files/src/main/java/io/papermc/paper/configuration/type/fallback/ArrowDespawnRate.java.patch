@@ -1,0 +1,29 @@
+--- a/src/main/java/io/papermc/paper/configuration/type/fallback/ArrowDespawnRate.java
++++ b/src/main/java/io/papermc/paper/configuration/type/fallback/ArrowDespawnRate.java
+@@ -1,5 +_,6 @@
+ package io.papermc.paper.configuration.type.fallback;
+ 
++import org.spigotmc.SpigotWorldConfig;
+ import org.spongepowered.configurate.serialize.SerializationException;
+ 
+ import java.util.Map;
+@@ -23,15 +_,15 @@
+ 
+     @Override
+     public Set<ContextKey<?>> required() {
+-        return Set.of(FallbackValue.WORLD_CONFIG);
++        return Set.of(FallbackValue.SPIGOT_WORLD_CONFIG);
+     }
+ 
+     @Override
+     protected int fallback() {
+-        return this.get(FallbackValue.WORLD_CONFIG).entities.spawning.arrowDespawnRate;
++        return this.get(FallbackValue.SPIGOT_WORLD_CONFIG).arrowDespawnRate;
+     }
+ 
+-    public static ArrowDespawnRate def(io.papermc.paper.configuration.WorldConfiguration worldConfig) {
+-        return new ArrowDespawnRate(FallbackValue.WORLD_CONFIG.singleton(worldConfig));
++    public static ArrowDespawnRate def(SpigotWorldConfig spigotConfig) {
++        return new ArrowDespawnRate(FallbackValue.SPIGOT_WORLD_CONFIG.singleton(spigotConfig));
+     }
+ }

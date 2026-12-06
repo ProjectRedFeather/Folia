@@ -5,12 +5,12 @@ Subject: [PATCH] Add TPS From Region
 
 
 diff --git a/src/main/java/org/bukkit/craftbukkit/CraftServer.java b/src/main/java/org/bukkit/craftbukkit/CraftServer.java
-index 6a77c6eb07eaca4b131f431662e6a007fc10653b..dc07f42a37e4818855215295e28636c395fed1b6 100644
+index a7e4d85d9ce55d2f763255fdeabfe3fea13af645..7e4169579c30f3f8e82ce8436bf7106410fac567 100644
 --- a/src/main/java/org/bukkit/craftbukkit/CraftServer.java
 +++ b/src/main/java/org/bukkit/craftbukkit/CraftServer.java
 @@ -3046,4 +3046,69 @@ public final class CraftServer implements Server {
      public String getContact() {
-         return this.getHandle().getServer().server.getContact();
+         return this.console.statusContactDetails();
      }
 +
 +    // Folia start - region TPS API

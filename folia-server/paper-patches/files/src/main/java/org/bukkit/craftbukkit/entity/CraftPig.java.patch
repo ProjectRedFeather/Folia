@@ -1,0 +1,20 @@
+--- a/src/main/java/org/bukkit/craftbukkit/entity/CraftPig.java
++++ b/src/main/java/org/bukkit/craftbukkit/entity/CraftPig.java
+@@ -95,7 +_,7 @@
+         this.getHandle().setSoundVariant(CraftSoundVariant.bukkitToMinecraftHolder(variant));
+     }
+ 
+-    public static class CraftVariant extends HolderableBase<PigVariant, Variant> implements Variant {
++    public static class CraftVariant extends HolderableBase<PigVariant> implements Variant {
+ 
+         public static Variant minecraftHolderToBukkit(Holder<PigVariant> minecraft) {
+             return CraftRegistry.minecraftHolderToBukkit(minecraft, Registries.PIG_VARIANT);
+@@ -110,7 +_,7 @@
+         }
+     }
+ 
+-    public static class CraftSoundVariant extends HolderableBase<PigSoundVariant, SoundVariant> implements SoundVariant {
++    public static class CraftSoundVariant extends HolderableBase<PigSoundVariant> implements SoundVariant {
+ 
+         public static SoundVariant minecraftHolderToBukkit(Holder<PigSoundVariant> minecraft) {
+             return CraftRegistry.minecraftHolderToBukkit(minecraft, Registries.PIG_SOUND_VARIANT);

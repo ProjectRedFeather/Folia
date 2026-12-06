@@ -1,0 +1,38 @@
+--- a/net/minecraft/server/players/PlayerList.java
++++ b/net/minecraft/server/players/PlayerList.java
+@@ -567,7 +_,7 @@
+ 
+                 return new LoginResult(reason, org.bukkit.event.player.PlayerLoginEvent.Result.KICK_BANNED); // Paper - PlayerLoginEvent
+             } else {
+-                return this.canBypassFullServerLogin(nameAndId, new LoginResult(io.papermc.paper.adventure.PaperAdventure.asVanilla(io.papermc.paper.configuration.GlobalConfiguration.get().messages.kick.serverFull), org.bukkit.event.player.PlayerLoginEvent.Result.KICK_FULL)); // Paper - PlayerServerFullCheckEvent
++                return this.canBypassFullServerLogin(nameAndId, new LoginResult(Component.translatable("multiplayer.disconnect.server_full"), org.bukkit.event.player.PlayerLoginEvent.Result.KICK_FULL)); // Paper - PlayerServerFullCheckEvent
+             }
+         }
+     }
+@@ -902,7 +_,7 @@
+         boolean isOp = this.ops.contains(nameAndId);
+         boolean isWhitelisted = !this.isUsingWhitelist() || isOp || this.whitelist.contains(nameAndId);
+ 
+-        final net.kyori.adventure.text.Component configuredMessage = io.papermc.paper.configuration.GlobalConfiguration.get().messages.kick.whitelist;
++        final net.kyori.adventure.text.Component configuredMessage = net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection().deserialize(org.spigotmc.SpigotConfig.whitelistMessage);
+         final com.destroystokyo.paper.event.profile.ProfileWhitelistVerifyEvent event
+             = new com.destroystokyo.paper.event.profile.ProfileWhitelistVerifyEvent(new com.destroystokyo.paper.profile.CraftPlayerProfile(nameAndId), this.isUsingWhitelist(), isWhitelisted, isOp, configuredMessage);
+         event.callEvent();
+@@ -967,7 +_,7 @@
+             for (final ServerPlayer player : this.players) {
+             if (interval == -1 || now - player.lastSave >= interval) {
+                 this.save(player);
+-                if (interval != -1 && ++numSaved >= io.papermc.paper.configuration.GlobalConfiguration.get().players.autoSave.maxPerTick()) {
++                if (interval != -1 && ++numSaved >= io.papermc.paper.configuration.GlobalConfiguration.get().playerAutoSave.maxPerTick()) {
+                     break;
+                 }
+             }
+@@ -1087,7 +_,7 @@
+             final Component reason = io.papermc.paper.adventure.PaperAdventure.asVanilla(
+                 java.util.Objects.requireNonNullElseGet(
+                     isRestarting
+-                        ? io.papermc.paper.configuration.GlobalConfiguration.get().messages.kick.restart
++                        ? net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection().deserialize(org.spigotmc.SpigotConfig.restartMessage)
+                         : this.server.server.shutdownMessage(),
+                     net.kyori.adventure.text.Component::empty
+                 )

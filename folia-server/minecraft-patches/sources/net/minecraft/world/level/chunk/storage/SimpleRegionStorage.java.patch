@@ -1,0 +1,14 @@
+--- a/net/minecraft/world/level/chunk/storage/SimpleRegionStorage.java
++++ b/net/minecraft/world/level/chunk/storage/SimpleRegionStorage.java
+@@ -91,7 +_,10 @@
+             boolean stopBelowZero = false;
+             final boolean chunkStorage = this.dataFixType == net.minecraft.util.datafix.DataFixTypes.CHUNK;
+             if (chunkStorage) {
+-                if (version <= 2730 && !io.papermc.paper.configuration.PaperConfigurationsInitializer.earlyGlobalConfig().misc.belowZeroGenerationInExistingChunks) { // also runs in the startup world upgrade, before the full config load
++                final boolean belowZeroGenerationInExistingChunks = (this instanceof net.minecraft.server.level.ChunkMap chunkMap)
++                    ? chunkMap.level.spigotConfig.belowZeroGenerationInExistingChunks
++                    : org.spigotmc.SpigotConfig.belowZeroGenerationInExistingChunks;
++                if (version <= 2730 && !belowZeroGenerationInExistingChunks) {
+                     stopBelowZero = "full".equals(chunkTag.getCompound("Level").flatMap(level -> level.getString("Status")).orElse(null));
+                 }
+             }

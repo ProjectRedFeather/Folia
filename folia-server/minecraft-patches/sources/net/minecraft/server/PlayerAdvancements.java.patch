@@ -1,0 +1,11 @@
+--- a/net/minecraft/server/PlayerAdvancements.java
++++ b/net/minecraft/server/PlayerAdvancements.java
+@@ -127,7 +_,7 @@
+     }
+ 
+     public void save() {
+-        if (io.papermc.paper.configuration.GlobalConfiguration.get().advancements.disableSaving) return; // Spigot
++        if (org.spigotmc.SpigotConfig.disableAdvancementSaving) return; // Spigot
+         JsonElement json = this.codec.encodeStart(JsonOps.INSTANCE, this.asData()).getOrThrow();
+ 
+         try {

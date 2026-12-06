@@ -1,0 +1,79 @@
+--- a/src/main/java/io/papermc/paper/datacomponent/item/PaperKineticWeapon.java
++++ b/src/main/java/io/papermc/paper/datacomponent/item/PaperKineticWeapon.java
+@@ -1,8 +_,10 @@
+ package io.papermc.paper.datacomponent.item;
+ 
++import io.papermc.paper.adventure.PaperAdventure;
+ import java.util.Optional;
+-import org.bukkit.Sound;
+-import org.bukkit.craftbukkit.CraftSound;
++import net.kyori.adventure.key.Key;
++import net.minecraft.core.Holder;
++import net.minecraft.sounds.SoundEvent;
+ import org.bukkit.craftbukkit.util.Handleable;
+ import org.checkerframework.checker.index.qual.NonNegative;
+ import org.jspecify.annotations.Nullable;
+@@ -67,13 +_,21 @@
+     }
+ 
+     @Override
+-    public @Nullable Sound sound() {
+-        return this.impl.sound().map(CraftSound::minecraftHolderToBukkit).orElse(null);
++    public @Nullable Key sound() {
++        return this.impl.sound()
++            .map(Holder::value)
++            .map(SoundEvent::location)
++            .map(PaperAdventure::asAdventure)
++            .orElse(null);
+     }
+ 
+     @Override
+-    public @Nullable Sound hitSound() {
+-        return this.impl.hitSound().map(CraftSound::minecraftHolderToBukkit).orElse(null);
++    public @Nullable Key hitSound() {
++        return this.impl.hitSound()
++            .map(Holder::value)
++            .map(SoundEvent::location)
++            .map(PaperAdventure::asAdventure)
++            .orElse(null);
+     }
+ 
+     public record PaperKineticWeaponCondition(
+@@ -110,8 +_,8 @@
+         private net.minecraft.world.item.component.KineticWeapon.@Nullable Condition knockbackConditions;
+         private net.minecraft.world.item.component.KineticWeapon.@Nullable Condition damageConditions;
+ 
+-        private @Nullable Sound sound = null;
+-        private @Nullable Sound hitSound = null;
++        private @Nullable Key sound = null;
++        private @Nullable Key hitSound = null;
+ 
+         private float damageMultiplier = 1;
+         private float forwardMovement = 0.0F;
+@@ -159,13 +_,13 @@
+         }
+ 
+         @Override
+-        public KineticWeapon.Builder sound(final @Nullable Sound sound) {
++        public KineticWeapon.Builder sound(final @Nullable Key sound) {
+             this.sound = sound;
+             return this;
+         }
+ 
+         @Override
+-        public KineticWeapon.Builder hitSound(final @Nullable Sound sound) {
++        public KineticWeapon.Builder hitSound(final @Nullable Key sound) {
+             this.hitSound = sound;
+             return this;
+         }
+@@ -181,8 +_,8 @@
+                     Optional.ofNullable(this.damageConditions),
+                     this.forwardMovement,
+                     this.damageMultiplier,
+-                    Optional.ofNullable(this.sound).map(CraftSound::bukkitToMinecraftHolder),
+-                    Optional.ofNullable(this.hitSound).map(CraftSound::bukkitToMinecraftHolder)
++                    Optional.ofNullable(this.sound).map(PaperAdventure::resolveSound),
++                    Optional.ofNullable(this.hitSound).map(PaperAdventure::resolveSound)
+                 )
+             );
+         }

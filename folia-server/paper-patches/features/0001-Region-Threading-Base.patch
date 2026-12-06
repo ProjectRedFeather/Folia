@@ -793,7 +793,7 @@ index 2d41914a6a1f61b1c100b27bc0ea230332f8f243..0ef9ddb8e409d4fbef270b3ea375c236
                  MinecraftServer.LOGGER.warn("Asynchronous " + reason + "!", new IllegalStateException());
              }
 diff --git a/src/main/java/org/bukkit/craftbukkit/CraftServer.java b/src/main/java/org/bukkit/craftbukkit/CraftServer.java
-index 9b8625ff15ca8072bb7375376f66bf9dbd1f5f80..6a77c6eb07eaca4b131f431662e6a007fc10653b 100644
+index dc174d6ceecc4ce1842b617abb82d324aabd1586..a7e4d85d9ce55d2f763255fdeabfe3fea13af645 100644
 --- a/src/main/java/org/bukkit/craftbukkit/CraftServer.java
 +++ b/src/main/java/org/bukkit/craftbukkit/CraftServer.java
 @@ -291,7 +291,7 @@ public final class CraftServer implements Server {
@@ -4139,7 +4139,7 @@ index 43468acd96c12ff9df08f7fd6bf47a7e0586d6e6..8b01ecb0a00e0c04969a0fa7856aa92f
          return this.delegate;
      }
 diff --git a/src/main/java/org/spigotmc/SpigotCommand.java b/src/main/java/org/spigotmc/SpigotCommand.java
-index 5d63133d015b79f7a7167098dbac6d350cec2d79..44e546dae8644ef4fade3cd262af93a3438b8bc9 100644
+index 84295dfcae94d6ed6ecf23b587767a7055f0ab7f..f5ecb825598e16a7d74ca0037121cea7c07a7e72 100644
 --- a/src/main/java/org/spigotmc/SpigotCommand.java
 +++ b/src/main/java/org/spigotmc/SpigotCommand.java
 @@ -35,6 +35,7 @@ public class SpigotCommand extends Command {
@@ -4159,7 +4159,7 @@ index 5d63133d015b79f7a7167098dbac6d350cec2d79..44e546dae8644ef4fade3cd262af93a3
  
          return true;
 diff --git a/src/main/java/org/spigotmc/SpigotConfig.java b/src/main/java/org/spigotmc/SpigotConfig.java
-index 025ec3f3e84a3367b4d709c8c3ecd98f6dfecab4..78fd32976b9394d5a6ddeb0444eae3f5703ab940 100644
+index c396244f9b4075ba549bcda8fcd9bff4d2a23d0b..4ef0dd3afd5daea41fa3d95fa7c68f90e0550719 100644
 --- a/src/main/java/org/spigotmc/SpigotConfig.java
 +++ b/src/main/java/org/spigotmc/SpigotConfig.java
 @@ -183,7 +183,7 @@ public class SpigotConfig {
@@ -4181,7 +4181,7 @@ index 025ec3f3e84a3367b4d709c8c3ecd98f6dfecab4..78fd32976b9394d5a6ddeb0444eae3f5
  
      public static int playerSample;
 diff --git a/src/main/java/org/spigotmc/SpigotWorldConfig.java b/src/main/java/org/spigotmc/SpigotWorldConfig.java
-index 7ccb1f3f4a91aeb1295594a4645a74a9e9e697dc..6056f98f5b28ff2d4a7c49c79edb15c1d3ddac80 100644
+index 13221da87c8c949b92e10821a843bd0ecc19f39d..cd95d180dd661674c7cefb6a6b45af0c6d5e3c82 100644
 --- a/src/main/java/org/spigotmc/SpigotWorldConfig.java
 +++ b/src/main/java/org/spigotmc/SpigotWorldConfig.java
 @@ -432,7 +432,7 @@ public class SpigotWorldConfig {

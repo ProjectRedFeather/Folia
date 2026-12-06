@@ -1,0 +1,11 @@
+--- a/src/main/java/io/papermc/paper/registry/data/PaperJukeboxSongRegistryEntry.java
++++ b/src/main/java/io/papermc/paper/registry/data/PaperJukeboxSongRegistryEntry.java
+@@ -48,7 +_,7 @@
+     @Override
+     public RegistryHolder<Sound, SoundEventRegistryEntry> soundEvent() {
+         final Holder<SoundEvent> current = asConfigured(this.soundEvent, "soundEvent");
+-        return PaperRegistryHolders.create(RegistryKey.SOUND_EVENT, current, this.conversions);
++        return PaperRegistryHolders.create(current, e -> new PaperSoundEventRegistryEntry(this.conversions, e));
+     }
+ 
+     @Override

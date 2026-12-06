@@ -1,0 +1,11 @@
+--- a/ca/spottedleaf/moonrise/paper/PaperHooks.java
++++ b/ca/spottedleaf/moonrise/paper/PaperHooks.java
+@@ -210,7 +_,7 @@
+ 
+     @Override
+     public long configAutoSaveInterval(final ServerLevel world) {
+-        return world.paperConfig().chunks.autoSaveInterval;
++        return world.paperConfig().chunks.autoSaveInterval.value();
+     }
+ 
+     @Override

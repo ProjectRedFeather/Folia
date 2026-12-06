@@ -1,0 +1,25 @@
+--- a/net/minecraft/world/level/block/CropBlock.java
++++ b/net/minecraft/world/level/block/CropBlock.java
+@@ -77,17 +_,17 @@
+                 // Spigot start
+                 int modifier = 100;
+                 if (this == Blocks.BEETROOTS) {
+-                    modifier = level.paperConfig().growthModifiers.beetroot;
++                    modifier = level.spigotConfig.beetrootModifier;
+                 } else if (this == Blocks.CARROTS) {
+-                    modifier = level.paperConfig().growthModifiers.carrot;
++                    modifier = level.spigotConfig.carrotModifier;
+                 } else if (this == Blocks.POTATOES) {
+-                    modifier = level.paperConfig().growthModifiers.potato;
++                    modifier = level.spigotConfig.potatoModifier;
+                 // Paper start - Fix Spigot growth modifiers
+                 } else if (this == Blocks.TORCHFLOWER_CROP) {
+-                    modifier = level.paperConfig().growthModifiers.torchFlower;
++                    modifier = level.spigotConfig.torchFlowerModifier;
+                 // Paper end - Fix Spigot growth modifiers
+                 } else if (this == Blocks.WHEAT) {
+-                    modifier = level.paperConfig().growthModifiers.wheat;
++                    modifier = level.spigotConfig.wheatModifier;
+                 }
+ 
+                 if (random.nextFloat() < (modifier / (100.0F * (Math.floor((25.0F / growthSpeed) + 1))))) { // Spigot - SPIGOT-7159: Better modifier resolution

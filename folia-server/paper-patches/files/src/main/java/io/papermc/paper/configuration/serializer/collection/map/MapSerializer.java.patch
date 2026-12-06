@@ -1,0 +1,8 @@
+--- a/src/main/java/io/papermc/paper/configuration/serializer/collection/map/MapSerializer.java
++++ b/src/main/java/io/papermc/paper/configuration/serializer/collection/map/MapSerializer.java
+@@ -172,4 +_,5 @@
+         }
+         return new LinkedHashMap<>();
+     }
++
+ }

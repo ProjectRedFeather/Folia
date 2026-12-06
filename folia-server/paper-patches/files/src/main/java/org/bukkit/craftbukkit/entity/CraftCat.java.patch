@@ -1,0 +1,11 @@
+--- a/src/main/java/org/bukkit/craftbukkit/entity/CraftCat.java
++++ b/src/main/java/org/bukkit/craftbukkit/entity/CraftCat.java
+@@ -73,7 +_,7 @@
+         }
+     }
+ 
+-    public static class CraftSoundVariant extends HolderableBase<CatSoundVariant, SoundVariant> implements SoundVariant {
++    public static class CraftSoundVariant extends HolderableBase<CatSoundVariant> implements SoundVariant {
+ 
+         public static SoundVariant minecraftHolderToBukkit(Holder<CatSoundVariant> minecraft) {
+             return CraftRegistry.minecraftHolderToBukkit(minecraft, Registries.CAT_SOUND_VARIANT);

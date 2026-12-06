@@ -1,0 +1,20 @@
+--- a/src/main/java/org/bukkit/craftbukkit/entity/CraftWolf.java
++++ b/src/main/java/org/bukkit/craftbukkit/entity/CraftWolf.java
+@@ -90,7 +_,7 @@
+         this.getHandle().setSoundVariant(CraftSoundVariant.bukkitToMinecraftHolder(soundVariant));
+     }
+ 
+-    public static class CraftVariant extends HolderableBase<WolfVariant, Variant> implements Variant {
++    public static class CraftVariant extends HolderableBase<WolfVariant> implements Variant {
+ 
+         public static Variant minecraftHolderToBukkit(Holder<WolfVariant> minecraft) {
+             return CraftRegistry.minecraftHolderToBukkit(minecraft, Registries.WOLF_VARIANT);
+@@ -105,7 +_,7 @@
+         }
+     }
+ 
+-    public static class CraftSoundVariant extends HolderableBase<WolfSoundVariant, SoundVariant> implements SoundVariant {
++    public static class CraftSoundVariant extends HolderableBase<WolfSoundVariant> implements SoundVariant {
+ 
+         public static SoundVariant minecraftHolderToBukkit(Holder<WolfSoundVariant> minecraft) {
+             return CraftRegistry.minecraftHolderToBukkit(minecraft, Registries.WOLF_SOUND_VARIANT);

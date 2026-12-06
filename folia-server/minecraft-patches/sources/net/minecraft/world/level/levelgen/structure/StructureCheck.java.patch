@@ -1,0 +1,14 @@
+--- a/net/minecraft/world/level/levelgen/structure/StructureCheck.java
++++ b/net/minecraft/world/level/levelgen/structure/StructureCheck.java
+@@ -86,9 +_,9 @@
+     private Integer getSaltOverride(Structure type) {
+         if (this.heightAccessor instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+             if (type instanceof net.minecraft.world.level.levelgen.structure.structures.MineshaftStructure) {
+-                return serverLevel.paperConfig().structureSeeds.intSeed(net.minecraft.world.level.levelgen.structure.BuiltinStructureSets.MINESHAFTS); // Paper - Configurable structure set seeds
++                return serverLevel.spigotConfig.mineshaftSeed;
+             } else if (type instanceof net.minecraft.world.level.levelgen.structure.structures.BuriedTreasureStructure) {
+-                return serverLevel.paperConfig().structureSeeds.intSeed(net.minecraft.world.level.levelgen.structure.BuiltinStructureSets.BURIED_TREASURES); // Paper - Configurable structure set seeds
++                return serverLevel.spigotConfig.buriedTreasureSeed;
+             }
+         }
+         return null;

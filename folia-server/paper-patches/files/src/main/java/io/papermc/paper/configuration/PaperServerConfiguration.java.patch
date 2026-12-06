@@ -1,0 +1,17 @@
+--- a/src/main/java/io/papermc/paper/configuration/PaperServerConfiguration.java
++++ b/src/main/java/io/papermc/paper/configuration/PaperServerConfiguration.java
+@@ -1,5 +_,6 @@
+ package io.papermc.paper.configuration;
+ 
++import org.spigotmc.SpigotConfig;
+ 
+ public class PaperServerConfiguration implements ServerConfiguration {
+ 
+@@ -10,6 +_,6 @@
+ 
+     @Override
+     public boolean isProxyEnabled() {
+-        return GlobalConfiguration.get().proxies.velocity.enabled || io.papermc.paper.configuration.GlobalConfiguration.get().proxies.bungeeCord.enabled;
++        return GlobalConfiguration.get().proxies.velocity.enabled || SpigotConfig.bungee;
+     }
+ }

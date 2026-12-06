@@ -1,0 +1,65 @@
+--- a/src/main/java/io/papermc/paper/datacomponent/item/PaperEquippable.java
++++ b/src/main/java/io/papermc/paper/datacomponent/item/PaperEquippable.java
+@@ -16,9 +_,7 @@
+ import net.minecraft.sounds.SoundEvents;
+ import net.minecraft.world.item.equipment.EquipmentAsset;
+ import net.minecraft.world.item.equipment.EquipmentAssets;
+-import org.bukkit.Sound;
+ import org.bukkit.craftbukkit.CraftEquipmentSlot;
+-import org.bukkit.craftbukkit.CraftSound;
+ import org.bukkit.craftbukkit.util.Handleable;
+ import org.bukkit.entity.EntityType;
+ import org.bukkit.inventory.EquipmentSlot;
+@@ -39,8 +_,8 @@
+     }
+ 
+     @Override
+-    public @Nullable Sound equipSound() {
+-        return this.impl.equipSound().map(CraftSound::minecraftHolderToBukkit).orElse(null);
++    public @Nullable Key equipSound() {
++        return this.getHandle().equipSound().map(Holder::value).map(SoundEvent::location).map(PaperAdventure::asAdventure).orElse(null);
+     }
+ 
+     @Override
+@@ -90,8 +_,8 @@
+     }
+ 
+     @Override
+-    public @Nullable Sound shearSound() {
+-        return this.impl.shearingSound().map(CraftSound::minecraftHolderToBukkit).orElse(null);
++    public @Nullable Key shearSound() {
++        return this.getHandle().shearingSound().map(Holder::value).map(SoundEvent::location).map(PaperAdventure::asAdventure).orElse(null);
+     }
+ 
+     @Override
+@@ -129,8 +_,8 @@
+         }
+ 
+         @Override
+-        public Builder equipSound(final @Nullable Sound sound) {
+-            this.equipSound = Optional.ofNullable(sound).map(CraftSound::bukkitToMinecraftHolder);
++        public Builder equipSound(final @Nullable Key sound) {
++            this.equipSound = Optional.ofNullable(sound).map(PaperAdventure::resolveSound);
+             return this;
+         }
+ 
+@@ -143,7 +_,7 @@
+         }
+ 
+         @Override
+-        public Builder cameraOverlay(final @Nullable Key cameraOverlay) {
++        public Builder cameraOverlay(@Nullable final Key cameraOverlay) {
+             this.cameraOverlay = Optional.ofNullable(cameraOverlay)
+                 .map(PaperAdventure::asVanilla);
+ 
+@@ -188,8 +_,8 @@
+         }
+ 
+         @Override
+-        public Builder shearSound(final @Nullable Sound shearSound) {
+-            this.shearSound = Optional.ofNullable(shearSound).map(CraftSound::bukkitToMinecraftHolder);
++        public Builder shearSound(final @Nullable Key shearSound) {
++            this.shearSound = Optional.ofNullable(shearSound).map(PaperAdventure::resolveSound);
+             return this;
+         }
+ 

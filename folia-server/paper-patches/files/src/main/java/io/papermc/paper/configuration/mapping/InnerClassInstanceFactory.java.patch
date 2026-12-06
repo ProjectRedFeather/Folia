@@ -1,0 +1,28 @@
+--- a/src/main/java/io/papermc/paper/configuration/mapping/InnerClassInstanceFactory.java
++++ b/src/main/java/io/papermc/paper/configuration/mapping/InnerClassInstanceFactory.java
+@@ -32,7 +_,6 @@
+     @Override
+     public void complete(final Object instance, final Map<Field, DeserializedFieldInfo<?>> intermediate) throws SerializationException {
+         // modeled off of native ObjectFieldDiscoverer
+-        SerializationException failure = null;
+         for (final Map.Entry<Field, DeserializedFieldInfo<?>> entry : intermediate.entrySet()) {
+             final boolean hasProcessor = entry.getValue().processor() != null;
+             try {
+@@ -58,16 +_,8 @@
+                 throw new SerializationException(this.targetType.getType(), e);
+             } catch (final SerializationException ex) {
+                 ex.initType(entry.getValue().fieldType());
+-                // like ObjectMapperImpl, keep going so every failing field is reported
+-                if (failure == null) {
+-                    failure = ex;
+-                } else {
+-                    failure.addSuppressed(ex);
+-                }
++
+             }
+-        }
+-        if (failure != null) {
+-            throw failure;
+         }
+     }
+ 

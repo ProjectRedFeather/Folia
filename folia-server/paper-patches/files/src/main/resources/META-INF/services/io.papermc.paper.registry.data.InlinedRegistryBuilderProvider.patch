@@ -1,0 +1,4 @@
+--- /dev/null
++++ b/src/main/resources/META-INF/services/io.papermc.paper.registry.data.InlinedRegistryBuilderProvider
+@@ -1,0 +_,1 @@
++io.papermc.paper.registry.data.InlinedRegistryBuilderProviderImpl

@@ -1,0 +1,44 @@
+--- a/net/minecraft/world/level/Level.java
++++ b/net/minecraft/world/level/Level.java
+@@ -159,7 +_,7 @@
+     public int wakeupInactiveRemainingVillagers;
+     // Paper end - EAR 2
+     public boolean populating;
+-    public int currentPrimedTnt = 0; // Paper - max TNT per tick; reset each tick
++    public final org.spigotmc.SpigotWorldConfig spigotConfig; // Spigot
+     // Paper start - add paper world config
+     private final io.papermc.paper.configuration.WorldConfiguration paperConfig;
+     public io.papermc.paper.configuration.WorldConfiguration paperConfig() {
+@@ -186,7 +_,11 @@
+     // Paper end - Use getChunkIfLoadedImmediately
+     // Paper start - per world ticks per spawn
+     private int getTicksPerSpawn(SpawnCategory spawnCategory) {
+-        return this.paperConfig().entities.spawning.ticksPerSpawn.getInt(org.bukkit.craftbukkit.util.CraftSpawnCategory.toNMS(spawnCategory));
++        final int perWorld = this.paperConfig().entities.spawning.ticksPerSpawn.getInt(org.bukkit.craftbukkit.util.CraftSpawnCategory.toNMS(spawnCategory));
++        if (perWorld >= 0) {
++            return perWorld;
++        }
++        return this.getCraftServer().getTicksPerSpawns(spawnCategory);
+     }
+     // Paper end
+ 
+@@ -826,7 +_,8 @@
+         org.bukkit.generator.@Nullable ChunkGenerator generator, // Paper
+         org.bukkit.generator.@Nullable BiomeProvider biomeProvider, // Paper
+         org.bukkit.World.Environment environment, // Paper
+-        java.util.function.Supplier<io.papermc.paper.configuration.WorldConfiguration> paperWorldConfigCreator, // Paper - create per world config
++        java.util.function.Function<org.spigotmc.SpigotWorldConfig, // Spigot - create per world config
++        io.papermc.paper.configuration.WorldConfiguration> paperWorldConfigCreator, // Paper - create paper world config
+         java.util.concurrent.Executor executor // Paper - Anti-Xray
+     ) {
+         // Paper start - getblock optimisations - cache world height/sections
+@@ -839,7 +_,8 @@
+         this.sectionsCount = this.maxSectionY - this.minSectionY + 1;
+         // Paper end - getblock optimisations - cache world height/sections
+         final org.bukkit.NamespacedKey worldKey = CraftNamespacedKey.fromMinecraft(dimension.identifier()); // Paper
+-        this.paperConfig = paperWorldConfigCreator.get(); // Paper - create per world config
++        this.spigotConfig = new org.spigotmc.SpigotWorldConfig(bukkitName, worldKey); // Spigot
++        this.paperConfig = paperWorldConfigCreator.apply(this.spigotConfig); // Paper - create paper world config
+         this.generator = generator;
+         this.world = new CraftWorld((ServerLevel) this, worldKey, biomeProvider, environment);
+ 

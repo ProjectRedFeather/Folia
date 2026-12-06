@@ -1,0 +1,76 @@
+--- a/net/minecraft/world/level/block/entity/HopperBlockEntity.java
++++ b/net/minecraft/world/level/block/entity/HopperBlockEntity.java
+@@ -135,8 +_,8 @@
+             entity.setCooldown(0);
+             // Spigot start
+             boolean result = tryMoveItems(level, pos, state, entity, () -> suckInItems(level, entity));
+-            if (!result && entity.level.paperConfig().tickRates.hopperCheck > 1) {
+-                entity.setCooldown(entity.level.paperConfig().tickRates.hopperCheck);
++            if (!result && entity.level.spigotConfig.hopperCheck > 1) {
++                entity.setCooldown(entity.level.spigotConfig.hopperCheck);
+             }
+             // Spigot end
+         }
+@@ -198,7 +_,7 @@
+             }
+ 
+             if (changed) {
+-                entity.setCooldown(level.paperConfig().tickRates.hopperTransfer); // Spigot
++                entity.setCooldown(level.spigotConfig.hopperTransfer); // Spigot
+                 setChanged(level, pos, state);
+                 return true;
+             }
+@@ -235,7 +_,7 @@
+                 ItemStack movedItem = origItemStack;
+ 
+                 final int originalItemCount = origItemStack.getCount();
+-                final int movedItemCount = Math.min(level.paperConfig().hopper.amount, originalItemCount);
++                final int movedItemCount = Math.min(level.spigotConfig.hopperAmount, originalItemCount);
+                 origItemStack.setCount(movedItemCount);
+ 
+                 // We only need to fire the event once to give protection plugins a chance to cancel this event
+@@ -264,7 +_,7 @@
+             }
+         }
+         if (foundItem && level.paperConfig().hopper.cooldownWhenFull) { // Inventory was full - cooldown
+-            hopper.setCooldown(level.paperConfig().tickRates.hopperTransfer);
++            hopper.setCooldown(level.spigotConfig.hopperTransfer);
+         }
+         return false;
+     }
+@@ -272,7 +_,7 @@
+     private static boolean hopperPull(final Level level, final Hopper hopper, final Container container, ItemStack origItemStack, final int i) {
+         ItemStack movedItem = origItemStack;
+         final int originalItemCount = origItemStack.getCount();
+-        final int movedItemCount = Math.min(level.paperConfig().hopper.amount, originalItemCount);
++        final int movedItemCount = Math.min(level.spigotConfig.hopperAmount, originalItemCount);
+         movedItem.setCount(movedItemCount);
+ 
+         if (!skipPullModeEventFire) {
+@@ -366,7 +_,7 @@
+ 
+     private static void applyCooldown(final Hopper hopper) {
+         if (hopper instanceof HopperBlockEntity blockEntity && blockEntity.getLevel() != null) {
+-            blockEntity.setCooldown(blockEntity.getLevel().paperConfig().tickRates.hopperTransfer);
++            blockEntity.setCooldown(blockEntity.getLevel().spigotConfig.hopperTransfer);
+         }
+     }
+ 
+@@ -631,7 +_,7 @@
+                         skipTickCount = 1;
+                     }
+ 
+-                    hopperBlockEntity.setCooldown(hopperBlockEntity.level.paperConfig().tickRates.hopperTransfer - skipTickCount); // Spigot
++                    hopperBlockEntity.setCooldown(hopperBlockEntity.level.spigotConfig.hopperTransfer - skipTickCount); // Spigot
+                 }
+ 
+                 container.setChanged();
+@@ -722,7 +_,7 @@
+     }
+ 
+     private static @Nullable Container getBlockContainer(final Level level, final BlockPos pos, final BlockState state) {
+-        if (!level.paperConfig().hopper.canLoadChunks && !level.hasChunkAt(pos)) return null; // Spigot
++        if (!level.spigotConfig.hopperCanLoadChunks && !level.hasChunkAt(pos)) return null; // Spigot
+         Block block = state.getBlock();
+         if (block instanceof WorldlyContainerHolder worldlyContainerHolder) {
+             return worldlyContainerHolder.getContainer(state, level, pos);

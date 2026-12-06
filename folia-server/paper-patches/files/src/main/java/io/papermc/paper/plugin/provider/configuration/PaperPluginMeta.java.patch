@@ -1,0 +1,20 @@
+--- a/src/main/java/io/papermc/paper/plugin/provider/configuration/PaperPluginMeta.java
++++ b/src/main/java/io/papermc/paper/plugin/provider/configuration/PaperPluginMeta.java
+@@ -5,8 +_,6 @@
+ import io.papermc.paper.configuration.constraint.Constraint;
+ import io.papermc.paper.configuration.serializer.ComponentSerializer;
+ import io.papermc.paper.configuration.serializer.EnumValueSerializer;
+-import org.geysermc.configurate.yaml.NodeStyle;
+-import org.geysermc.configurate.yaml.YamlConfigurationLoader;
+ import io.papermc.paper.plugin.configuration.PluginMeta;
+ import io.papermc.paper.plugin.provider.configuration.serializer.PermissionConfigurationSerializer;
+ import io.papermc.paper.plugin.provider.configuration.serializer.constraints.PluginConfigConstraints;
+@@ -30,6 +_,8 @@
+ import org.spongepowered.configurate.objectmapping.meta.Required;
+ import org.spongepowered.configurate.serialize.ScalarSerializer;
+ import org.spongepowered.configurate.serialize.SerializationException;
++import org.spongepowered.configurate.yaml.NodeStyle;
++import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
+ 
+ import java.io.BufferedReader;
+ import java.util.EnumMap;

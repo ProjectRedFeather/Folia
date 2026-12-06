@@ -1,0 +1,40 @@
+--- a/src/main/java/org/spigotmc/TrackingRange.java
++++ b/src/main/java/org/spigotmc/TrackingRange.java
+@@ -25,9 +_,9 @@
+             return defaultRange;
+         }
+ 
+-        final io.papermc.paper.configuration.WorldConfiguration config = entity.level().paperConfig();
++        final SpigotWorldConfig config = entity.level().spigotConfig;
+         if (entity instanceof ServerPlayer) {
+-            return config.entities.trackingRange.player;
++            return config.playerTrackingRange;
+         }
+ 
+         if (entity instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon) {
+@@ -39,20 +_,20 @@
+             case RAIDER:
+             case MONSTER:
+             case FLYING_MONSTER:
+-                return config.entities.trackingRange.monster;
++                return config.monsterTrackingRange;
+             case WATER:
+             case VILLAGER:
+             case ANIMAL:
+-                return config.entities.trackingRange.animal;
++                return config.animalTrackingRange;
+             case MISC:
+         }
+ 
+         if (entity instanceof ItemFrame || entity instanceof Painting || entity instanceof ItemEntity || entity instanceof ExperienceOrb) {
+-            return config.entities.trackingRange.misc;
++            return config.miscTrackingRange;
+         } else if (entity instanceof Display) {
+-            return config.entities.trackingRange.display;
++            return config.displayTrackingRange;
+         } else {
+-            return config.entities.trackingRange.other;
++            return config.otherTrackingRange;
+         }
+     }
+ }
