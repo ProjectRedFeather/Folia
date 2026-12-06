@@ -445,10 +445,10 @@ index 014f8488af19ba4c95365d6867784e76406c9165..4494faf9d916815b21e9021dba7c15c6
 +    // Folia end - threaded regions
  }
 diff --git a/src/main/java/io/papermc/paper/configuration/WorldConfiguration.java b/src/main/java/io/papermc/paper/configuration/WorldConfiguration.java
-index f5005cc53cf0b9f85006e403302d3610ee1cadc8..473b3639a004ed83041acf58b8f5d86f8f7c05e4 100644
+index 9ce38c9b73ccc6136ad47b47e5296d2fdafefee7..29b3d8d2fa523058e5dfdac0a82a942bd4060e33 100644
 --- a/src/main/java/io/papermc/paper/configuration/WorldConfiguration.java
 +++ b/src/main/java/io/papermc/paper/configuration/WorldConfiguration.java
-@@ -513,6 +513,7 @@ public class WorldConfiguration extends ConfigurationPart {
+@@ -522,6 +522,7 @@ public class WorldConfiguration extends ConfigurationPart {
      public Chunks chunks;
  
      public class Chunks extends ConfigurationPart {
@@ -456,7 +456,7 @@ index f5005cc53cf0b9f85006e403302d3610ee1cadc8..473b3639a004ed83041acf58b8f5d86f
          public AutosavePeriod autoSaveInterval = AutosavePeriod.def();
          public int maxAutoSaveChunksPerTick = 24;
          public int fixedChunkInhabitedTime = -1;
-@@ -533,6 +534,7 @@ public class WorldConfiguration extends ConfigurationPart {
+@@ -542,6 +543,7 @@ public class WorldConfiguration extends ConfigurationPart {
  
          @PostProcess
          private void postProcess() {
@@ -465,15 +465,15 @@ index f5005cc53cf0b9f85006e403302d3610ee1cadc8..473b3639a004ed83041acf58b8f5d86f
          }
      }
 diff --git a/src/main/java/io/papermc/paper/console/BrigadierCommandCompleter.java b/src/main/java/io/papermc/paper/console/BrigadierCommandCompleter.java
-index c2174c8ae594fe8ec7741ecdbb53e9acc2bbf5b2..0762cfa9748ed6feff74abe060756d7ad55f96cd 100644
+index 7b93a182276b709eec13c3e6efcf7b553eee4d26..e435aa275b63dd8d6b696108b7b60cb09b427f6b 100644
 --- a/src/main/java/io/papermc/paper/console/BrigadierCommandCompleter.java
 +++ b/src/main/java/io/papermc/paper/console/BrigadierCommandCompleter.java
-@@ -46,7 +46,7 @@ public final class BrigadierCommandCompleter {
-         final ParseResults<CommandSourceStack> results = dispatcher.parse(new StringReader(line.line()), this.commandSourceStack.get());
+@@ -48,7 +48,7 @@ public final class BrigadierCommandCompleter {
+         final SuggestionBox.Result results = dispatcher.parse(new StringReader(line.line()), CommandSourceStackSuggestionContext.from(null, this.commandSourceStack.get()));
          this.addCandidates(
              candidates,
--            CompletableFuture.supplyAsync(() -> dispatcher.getCompletionSuggestions(results, line.cursor()), this.server::scheduleOnMain)
-+            CompletableFuture.supplyAsync(() -> dispatcher.getCompletionSuggestions(results, line.cursor()), io.papermc.paper.threadedregions.RegionizedServer.getInstance()::addTask) // Folia - region threading
+-            CompletableFuture.supplyAsync(() -> results.computeSuggestions(line.cursor()), this.server::scheduleOnMain)
++            CompletableFuture.supplyAsync(() -> results.computeSuggestions(line.cursor()), io.papermc.paper.threadedregions.RegionizedServer.getInstance()::addTask) // Folia - region threading
                  .thenCompose(Function.identity())
                  .join()
                  .getList(),
@@ -793,10 +793,10 @@ index 2d41914a6a1f61b1c100b27bc0ea230332f8f243..0ef9ddb8e409d4fbef270b3ea375c236
                  MinecraftServer.LOGGER.warn("Asynchronous " + reason + "!", new IllegalStateException());
              }
 diff --git a/src/main/java/org/bukkit/craftbukkit/CraftServer.java b/src/main/java/org/bukkit/craftbukkit/CraftServer.java
-index efcf11bb4eb66b60f96920ec77ea61e2ed4fa90d..cf995db5766f27f2bc3166d88688a026d03391bd 100644
+index 9b8625ff15ca8072bb7375376f66bf9dbd1f5f80..6a77c6eb07eaca4b131f431662e6a007fc10653b 100644
 --- a/src/main/java/org/bukkit/craftbukkit/CraftServer.java
 +++ b/src/main/java/org/bukkit/craftbukkit/CraftServer.java
-@@ -289,7 +289,7 @@ public final class CraftServer implements Server {
+@@ -291,7 +291,7 @@ public final class CraftServer implements Server {
      private final ServerConfiguration serverConfig = new PaperServerConfiguration();
  
      // Paper start - Folia region threading API
@@ -805,7 +805,7 @@ index efcf11bb4eb66b60f96920ec77ea61e2ed4fa90d..cf995db5766f27f2bc3166d88688a026
      private final io.papermc.paper.threadedregions.scheduler.FoliaAsyncScheduler asyncScheduler = new io.papermc.paper.threadedregions.scheduler.FoliaAsyncScheduler();
      private final io.papermc.paper.threadedregions.scheduler.FoliaGlobalRegionScheduler globalRegionScheduler = new io.papermc.paper.threadedregions.scheduler.FoliaGlobalRegionScheduler();
  
-@@ -366,7 +366,7 @@ public final class CraftServer implements Server {
+@@ -368,7 +368,7 @@ public final class CraftServer implements Server {
  
      @Override
      public final boolean isGlobalTickThread() {
@@ -814,7 +814,7 @@ index efcf11bb4eb66b60f96920ec77ea61e2ed4fa90d..cf995db5766f27f2bc3166d88688a026
      }
      // Paper end - Folia reagion threading API
  
-@@ -895,11 +895,44 @@ public final class CraftServer implements Server {
+@@ -897,11 +897,44 @@ public final class CraftServer implements Server {
          return this.playerList;
      }
  
@@ -859,7 +859,7 @@ index efcf11bb4eb66b60f96920ec77ea61e2ed4fa90d..cf995db5766f27f2bc3166d88688a026
          CommandSourceStack sourceStack = VanillaCommandWrapper.getListener(rawSender);
  
          String command = StringUtils.normalizeSpace(commandLine.trim());
-@@ -1147,6 +1180,7 @@ public final class CraftServer implements Server {
+@@ -1149,6 +1182,7 @@ public final class CraftServer implements Server {
  
      @Override
      public World createWorld(WorldCreator creator) {
@@ -867,7 +867,7 @@ index efcf11bb4eb66b60f96920ec77ea61e2ed4fa90d..cf995db5766f27f2bc3166d88688a026
          Preconditions.checkState(this.console.getAllLevels().iterator().hasNext(), "Cannot create additional worlds on STARTUP");
          //Preconditions.checkState(!this.console.isIteratingOverLevels, "Cannot create a world while worlds are being ticked"); // Paper - Cat - Temp disable. We'll see how this goes.
          Preconditions.checkArgument(creator != null, "WorldCreator cannot be null");
-@@ -1304,6 +1338,7 @@ public final class CraftServer implements Server {
+@@ -1303,6 +1337,7 @@ public final class CraftServer implements Server {
  
      @Override
      public boolean unloadWorld(World world, boolean save) {
@@ -875,7 +875,7 @@ index efcf11bb4eb66b60f96920ec77ea61e2ed4fa90d..cf995db5766f27f2bc3166d88688a026
          //Preconditions.checkState(!this.console.isIteratingOverLevels, "Cannot unload a world while worlds are being ticked"); // Paper - Cat - Temp disable. We'll see how this goes.
          if (world == null) {
              return false;
-@@ -2710,8 +2745,23 @@ public final class CraftServer implements Server {
+@@ -2709,8 +2744,23 @@ public final class CraftServer implements Server {
  
      @Override
      public double getAverageTickTime() {
@@ -901,7 +901,7 @@ index efcf11bb4eb66b60f96920ec77ea61e2ed4fa90d..cf995db5766f27f2bc3166d88688a026
      }
  
      private final org.bukkit.Server.Spigot spigot = new org.bukkit.Server.Spigot() {
-@@ -2768,7 +2818,27 @@ public final class CraftServer implements Server {
+@@ -2767,7 +2817,27 @@ public final class CraftServer implements Server {
  
      @Override
      public double[] getTPS() {
@@ -930,7 +930,7 @@ index efcf11bb4eb66b60f96920ec77ea61e2ed4fa90d..cf995db5766f27f2bc3166d88688a026
      }
  
      @Override
-@@ -2938,7 +3008,7 @@ public final class CraftServer implements Server {
+@@ -2937,7 +3007,7 @@ public final class CraftServer implements Server {
  
      @Override
      public int getCurrentTick() {
@@ -940,10 +940,10 @@ index efcf11bb4eb66b60f96920ec77ea61e2ed4fa90d..cf995db5766f27f2bc3166d88688a026
  
      @Override
 diff --git a/src/main/java/org/bukkit/craftbukkit/CraftWorld.java b/src/main/java/org/bukkit/craftbukkit/CraftWorld.java
-index 6ae2d2344bb98417a110e814f4bea834cb5ee5e6..174b438c835042904444c65b557c570427f3b008 100644
+index 5efc88130e40a04b183d31b63ddeae8fd68438ea..48242f499c5910cdecb988d2880f1751e5837cfe 100644
 --- a/src/main/java/org/bukkit/craftbukkit/CraftWorld.java
 +++ b/src/main/java/org/bukkit/craftbukkit/CraftWorld.java
-@@ -241,7 +241,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
+@@ -239,7 +239,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
  
      @Override
      public int getTickableTileEntityCount() {
@@ -952,37 +952,35 @@ index 6ae2d2344bb98417a110e814f4bea834cb5ee5e6..174b438c835042904444c65b557c5704
      }
  
      @Override
-@@ -311,7 +311,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
-         // Paper start - per world spawn limits
+@@ -304,7 +304,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
+         this.environment = environment;
          for (SpawnCategory spawnCategory : SpawnCategory.values()) {
              if (CraftSpawnCategory.isValidForLimits(spawnCategory)) {
 -                setSpawnLimit(spawnCategory, this.world.paperConfig().entities.spawning.spawnLimits.getInt(CraftSpawnCategory.toNMS(spawnCategory)));
 +                this.spawnCategoryLimit.put(spawnCategory, this.world.paperConfig().entities.spawning.spawnLimits.getInt(CraftSpawnCategory.toNMS(spawnCategory))); // Folia - region threading
              }
          }
-         // Paper end - per world spawn limits
-@@ -377,6 +377,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
+ 
+@@ -365,6 +365,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
  
      @Override
      public Chunk getChunkAt(int x, int z) {
 +        ca.spottedleaf.moonrise.common.util.TickThread.ensureTickThread(this.getHandle(), x, z, "Async chunk retrieval"); // Folia - region threading
-         warnUnsafeChunk("getting a faraway chunk", x, z); // Paper
+         warnUnsafeChunk("getting a faraway chunk", x, z);
          net.minecraft.world.level.chunk.LevelChunk chunk = (net.minecraft.world.level.chunk.LevelChunk) this.world.getChunk(x, z, ChunkStatus.FULL, true);
          return new CraftChunk(chunk);
-@@ -407,10 +408,10 @@ public class CraftWorld extends CraftRegionAccessor implements World {
+@@ -394,8 +395,8 @@ public class CraftWorld extends CraftRegionAccessor implements World {
+ 
      @Override
      public boolean isChunkGenerated(int x, int z) {
-         // Paper start - Fix this method
 -        if (!Bukkit.isPrimaryThread()) {
+-            return java.util.concurrent.CompletableFuture.supplyAsync(() -> CraftWorld.this.isChunkGenerated(x, z), world.getChunkSource().mainThreadProcessor).join();
 +        if (!ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(this.getHandle(), x, z)) { // Folia - region threading
-             return java.util.concurrent.CompletableFuture.supplyAsync(() -> {
-                 return CraftWorld.this.isChunkGenerated(x, z);
--            }, world.getChunkSource().mainThreadProcessor).join();
-+            }, (run) -> { io.papermc.paper.threadedregions.RegionizedServer.getInstance().taskQueue.queueChunkTask(this.getHandle(), x, z, run);}).join(); // Folia - region threading
++            return java.util.concurrent.CompletableFuture.supplyAsync(() -> CraftWorld.this.isChunkGenerated(x, z), (run) -> { io.papermc.paper.threadedregions.RegionizedServer.getInstance().taskQueue.queueChunkTask(this.getHandle(), x, z, run);}).join(); // Folia - region threading
          }
          ChunkAccess chunk = world.getChunkSource().getChunkAtImmediately(x, z);
          if (chunk != null) {
-@@ -477,7 +478,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
+@@ -461,7 +462,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
      }
  
      private boolean unloadChunk0(int x, int z, boolean save) {
@@ -991,7 +989,7 @@ index 6ae2d2344bb98417a110e814f4bea834cb5ee5e6..174b438c835042904444c65b557c5704
          if (!this.isChunkLoaded(x, z)) {
              return true;
          }
-@@ -494,6 +495,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
+@@ -478,6 +479,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
  
      @Override
      public boolean refreshChunk(int x, int z) {
@@ -999,7 +997,7 @@ index 6ae2d2344bb98417a110e814f4bea834cb5ee5e6..174b438c835042904444c65b557c5704
          ChunkHolder playerChunk = this.world.getChunkSource().chunkMap.getVisibleChunkIfPresent(ChunkPos.pack(x, z));
          if (playerChunk == null) return false;
  
-@@ -544,7 +546,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
+@@ -527,7 +529,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
  
      @Override
      public boolean loadChunk(int x, int z, boolean generate) {
@@ -1008,7 +1006,7 @@ index 6ae2d2344bb98417a110e814f4bea834cb5ee5e6..174b438c835042904444c65b557c5704
          warnUnsafeChunk("loading a faraway chunk", x, z); // Paper
          ChunkAccess chunk = this.world.getChunkSource().getChunk(x, z, generate || isChunkGenerated(x, z) ? ChunkStatus.FULL : ChunkStatus.EMPTY, true); // Paper
  
-@@ -584,7 +586,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
+@@ -567,7 +569,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
  
          final DistanceManager distanceManager = this.world.getChunkSource().chunkMap.getDistanceManager();
          if (distanceManager.ticketStorage.addPluginRegionTicket(new ChunkPos(x, z), plugin)) {
@@ -1017,7 +1015,7 @@ index 6ae2d2344bb98417a110e814f4bea834cb5ee5e6..174b438c835042904444c65b557c5704
              return true;
          }
  
-@@ -638,17 +640,20 @@ public class CraftWorld extends CraftRegionAccessor implements World {
+@@ -621,17 +623,20 @@ public class CraftWorld extends CraftRegionAccessor implements World {
  
      @Override
      public boolean isChunkForceLoaded(int x, int z) {
@@ -1038,7 +1036,7 @@ index 6ae2d2344bb98417a110e814f4bea834cb5ee5e6..174b438c835042904444c65b557c5704
          Set<Chunk> chunks = new HashSet<>();
  
          for (long pos : this.getHandle().getForceLoadedChunks()) {
-@@ -757,18 +762,20 @@ public class CraftWorld extends CraftRegionAccessor implements World {
+@@ -740,18 +745,20 @@ public class CraftWorld extends CraftRegionAccessor implements World {
  
      @Override
      public boolean generateTree(Location loc, TreeType type, BlockChangeDelegate delegate) {
@@ -1065,7 +1063,7 @@ index 6ae2d2344bb98417a110e814f4bea834cb5ee5e6..174b438c835042904444c65b557c5704
          }
          if (grownTree) { // Copy block data to delegate
              for (CraftBlockState snapshot : capturedBlockStates) {
-@@ -812,6 +819,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
+@@ -795,6 +802,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
  
      @Override
      public void setTime(long time) {
@@ -1073,7 +1071,7 @@ index 6ae2d2344bb98417a110e814f4bea834cb5ee5e6..174b438c835042904444c65b557c5704
          long margin = (time - this.getFullTime()) % SharedConstants.TICKS_PER_GAME_DAY;
          if (margin < 0) margin += SharedConstants.TICKS_PER_GAME_DAY;
          this.setFullTime(this.getFullTime() + margin);
-@@ -847,6 +855,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
+@@ -830,6 +838,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
      }
  
      private void setFullTime(final Holder<net.minecraft.world.clock.WorldClock> clock, final long time) {
@@ -1081,7 +1079,7 @@ index 6ae2d2344bb98417a110e814f4bea834cb5ee5e6..174b438c835042904444c65b557c5704
          Preconditions.checkArgument(time >= 0, "time cannot be negative, was %s", time);
          final long currentClockTime = this.world.clockManager().getInstance(clock).totalTicks();
          final ClockTimeSkipEvent event = CraftEventFactory.createTimeSkipEvent(this.world, clock, ClockTimeSkipEvent.SkipReason.CUSTOM, time - currentClockTime);
-@@ -866,6 +875,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
+@@ -849,6 +858,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
  
      @Override
      public void setClockPaused(final WorldClock clock, final boolean paused) {
@@ -1089,7 +1087,7 @@ index 6ae2d2344bb98417a110e814f4bea834cb5ee5e6..174b438c835042904444c65b557c5704
          Preconditions.checkArgument(clock != null, "clock cannot be null");
          this.world.clockManager().setPaused(PaperWorldClock.bukkitToMinecraftHolder(clock), paused);
      }
-@@ -878,6 +888,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
+@@ -861,6 +871,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
  
      @Override
      public void setClockRate(final WorldClock clock, final float rate) {
@@ -1097,7 +1095,7 @@ index 6ae2d2344bb98417a110e814f4bea834cb5ee5e6..174b438c835042904444c65b557c5704
          Preconditions.checkArgument(clock != null, "clock cannot be null");
          Preconditions.checkArgument(Float.isFinite(rate) && rate > 0.0F, "rate must be positive and finite, was %s", rate);
          this.world.clockManager().setRate(PaperWorldClock.bukkitToMinecraftHolder(clock), rate);
-@@ -890,7 +901,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
+@@ -873,7 +884,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
  
      @Override
      public long getGameTime() {
@@ -1106,7 +1104,7 @@ index 6ae2d2344bb98417a110e814f4bea834cb5ee5e6..174b438c835042904444c65b557c5704
      }
  
      @Override
-@@ -901,6 +912,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
+@@ -884,6 +895,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
  
      private boolean createExplosion(double x, double y, double z, float power, boolean setFire, boolean breakBlocks, Entity source, Consumer<net.minecraft.world.level.ServerExplosion> configurator) {
          // Paper end - expand explosion API
@@ -1114,7 +1112,7 @@ index 6ae2d2344bb98417a110e814f4bea834cb5ee5e6..174b438c835042904444c65b557c5704
          net.minecraft.world.level.Level.ExplosionInteraction explosionType;
          if (!breakBlocks) {
              explosionType = net.minecraft.world.level.Level.ExplosionInteraction.NONE; // Don't break blocks
-@@ -912,6 +924,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
+@@ -895,6 +907,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
              explosionType = net.minecraft.world.level.Level.ExplosionInteraction.MOB; // Respect mobGriefing gamerule
          }
  
@@ -1122,7 +1120,7 @@ index 6ae2d2344bb98417a110e814f4bea834cb5ee5e6..174b438c835042904444c65b557c5704
          net.minecraft.world.entity.Entity entity = (source == null) ? null : ((CraftEntity) source).getHandle();
          return !this.world.explode0(entity, Explosion.getDefaultDamageSource(this.world, entity), null, x, y, z, power, setFire, explosionType, ParticleTypes.EXPLOSION, ParticleTypes.EXPLOSION_EMITTER, Level.DEFAULT_EXPLOSION_BLOCK_PARTICLES, SoundEvents.GENERIC_EXPLODE, configurator).wasCanceled; // Paper - expand explosion API
      }
-@@ -959,6 +972,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
+@@ -942,6 +955,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
  
      @Override
      public int getHighestBlockYAt(int x, int z, org.bukkit.HeightMap heightMap) {
@@ -1130,7 +1128,7 @@ index 6ae2d2344bb98417a110e814f4bea834cb5ee5e6..174b438c835042904444c65b557c5704
          warnUnsafeChunk("getting a faraway chunk", x >> 4, z >> 4); // Paper
          // Transient load for this tick
          return this.world.getChunk(x >> 4, z >> 4).getHeight(CraftHeightMap.toNMS(heightMap), x, z);
-@@ -974,6 +988,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
+@@ -957,6 +971,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
      @Override
      public void setBiome(int x, int y, int z, Holder<net.minecraft.world.level.biome.Biome> biome) {
          BlockPos pos = new BlockPos(x, 0, z);
@@ -1138,7 +1136,7 @@ index 6ae2d2344bb98417a110e814f4bea834cb5ee5e6..174b438c835042904444c65b557c5704
          if (this.world.hasChunkAt(pos)) {
              net.minecraft.world.level.chunk.LevelChunk chunk = this.world.getChunkAt(pos);
  
-@@ -1244,6 +1259,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
+@@ -1227,6 +1242,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
  
      @Override
      public void setStorm(boolean hasStorm) {
@@ -1146,7 +1144,7 @@ index 6ae2d2344bb98417a110e814f4bea834cb5ee5e6..174b438c835042904444c65b557c5704
          this.world.getWeatherData().setRaining(hasStorm, WeatherChangeEvent.Cause.PLUGIN);
          this.setWeatherDuration(0); // Reset weather duration (legacy behaviour)
          this.setClearWeatherDuration(0); // Reset clear weather duration (reset "/weather clear" commands)
-@@ -1256,6 +1272,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
+@@ -1239,6 +1255,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
  
      @Override
      public void setWeatherDuration(int duration) {
@@ -1154,7 +1152,7 @@ index 6ae2d2344bb98417a110e814f4bea834cb5ee5e6..174b438c835042904444c65b557c5704
          this.world.getWeatherData().setRainTime(duration);
      }
  
-@@ -1266,6 +1283,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
+@@ -1249,6 +1266,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
  
      @Override
      public void setThundering(boolean thundering) {
@@ -1162,7 +1160,7 @@ index 6ae2d2344bb98417a110e814f4bea834cb5ee5e6..174b438c835042904444c65b557c5704
          this.world.getWeatherData().setThundering(thundering, ThunderChangeEvent.Cause.PLUGIN);
          this.setThunderDuration(0); // Reset weather duration (legacy behaviour)
          this.setClearWeatherDuration(0); // Reset clear weather duration (reset "/weather clear" commands)
-@@ -1278,6 +1296,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
+@@ -1261,6 +1279,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
  
      @Override
      public void setThunderDuration(int duration) {
@@ -1170,7 +1168,7 @@ index 6ae2d2344bb98417a110e814f4bea834cb5ee5e6..174b438c835042904444c65b557c5704
          this.world.getWeatherData().setThunderTime(duration);
      }
  
-@@ -1288,6 +1307,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
+@@ -1271,6 +1290,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
  
      @Override
      public void setClearWeatherDuration(int duration) {
@@ -1178,7 +1176,7 @@ index 6ae2d2344bb98417a110e814f4bea834cb5ee5e6..174b438c835042904444c65b557c5704
          this.world.getWeatherData().setClearWeatherTime(duration);
      }
  
-@@ -1540,11 +1560,13 @@ public class CraftWorld extends CraftRegionAccessor implements World {
+@@ -1523,11 +1543,13 @@ public class CraftWorld extends CraftRegionAccessor implements World {
  
      @Override
      public void setHardcore(boolean hardcore) {
@@ -1192,7 +1190,7 @@ index 6ae2d2344bb98417a110e814f4bea834cb5ee5e6..174b438c835042904444c65b557c5704
          Preconditions.checkArgument(spawnCategory != null, "SpawnCategory cannot be null");
          Preconditions.checkArgument(CraftSpawnCategory.isValidForLimits(spawnCategory), "SpawnCategory.%s are not supported", spawnCategory);
  
-@@ -1561,21 +1583,25 @@ public class CraftWorld extends CraftRegionAccessor implements World {
+@@ -1544,21 +1566,25 @@ public class CraftWorld extends CraftRegionAccessor implements World {
  
      @Override
      public void setMetadata(String metadataKey, MetadataValue newMetadataValue) {
@@ -1218,7 +1216,7 @@ index 6ae2d2344bb98417a110e814f4bea834cb5ee5e6..174b438c835042904444c65b557c5704
          this.server.getWorldMetadata().removeMetadata(this, metadataKey, owningPlugin);
      }
  
-@@ -1597,6 +1623,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
+@@ -1580,6 +1606,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
  
      @Override
      public void setSpawnLimit(SpawnCategory spawnCategory, int limit) {
@@ -1226,7 +1224,7 @@ index 6ae2d2344bb98417a110e814f4bea834cb5ee5e6..174b438c835042904444c65b557c5704
          Preconditions.checkArgument(spawnCategory != null, "SpawnCategory cannot be null");
          Preconditions.checkArgument(CraftSpawnCategory.isValidForLimits(spawnCategory), "SpawnCategory.%s are not supported", spawnCategory);
  
-@@ -1654,7 +1681,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
+@@ -1637,7 +1664,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
          if (!(entity instanceof CraftEntity craftEntity) || entity.getWorld() != this || sound == null || category == null) return;
  
          ClientboundSoundEntityPacket packet = new ClientboundSoundEntityPacket(CraftSound.bukkitToMinecraftHolder(sound), net.minecraft.sounds.SoundSource.valueOf(category.name()), craftEntity.getHandle(), volume, pitch, seed);
@@ -1235,7 +1233,7 @@ index 6ae2d2344bb98417a110e814f4bea834cb5ee5e6..174b438c835042904444c65b557c5704
          if (entityTracker != null) {
              entityTracker.sendToTrackingPlayersAndSelf(packet);
          }
-@@ -1675,7 +1702,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
+@@ -1658,7 +1685,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
          if (!(entity instanceof CraftEntity craftEntity) || entity.getWorld() != this || sound == null || category == null) return;
  
          ClientboundSoundEntityPacket packet = new ClientboundSoundEntityPacket(Holder.direct(SoundEvent.createVariableRangeEvent(Identifier.parse(sound))), net.minecraft.sounds.SoundSource.valueOf(category.name()), craftEntity.getHandle(), volume, pitch, seed);
@@ -1244,7 +1242,7 @@ index 6ae2d2344bb98417a110e814f4bea834cb5ee5e6..174b438c835042904444c65b557c5704
          if (entityTracker != null) {
              entityTracker.sendToTrackingPlayersAndSelf(packet);
          }
-@@ -1726,6 +1753,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
+@@ -1709,6 +1736,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
      @SuppressWarnings({"unchecked", "rawtypes"})
      @Override
      public boolean setGameRuleValue(String rule, String value) {
@@ -1252,7 +1250,7 @@ index 6ae2d2344bb98417a110e814f4bea834cb5ee5e6..174b438c835042904444c65b557c5704
          // No null values allowed
          if (rule == null || value == null) return false;
  
-@@ -1771,6 +1799,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
+@@ -1754,6 +1782,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
  
      @Override
      public <T> boolean setGameRule(org.bukkit.@NotNull GameRule<T> rule, @NotNull T newValue) {
@@ -1260,7 +1258,7 @@ index 6ae2d2344bb98417a110e814f4bea834cb5ee5e6..174b438c835042904444c65b557c5704
          Preconditions.checkArgument(rule != null, "GameRule cannot be null");
          Preconditions.checkArgument(newValue != null, "GameRule value cannot be null");
  
-@@ -1919,6 +1948,12 @@ public class CraftWorld extends CraftRegionAccessor implements World {
+@@ -1902,6 +1931,12 @@ public class CraftWorld extends CraftRegionAccessor implements World {
  
      @Override
      public void sendGameEvent(Entity sourceEntity, org.bukkit.GameEvent gameEvent, Vector position) {
@@ -1273,7 +1271,7 @@ index 6ae2d2344bb98417a110e814f4bea834cb5ee5e6..174b438c835042904444c65b557c5704
          getHandle().gameEvent(sourceEntity != null ? ((CraftEntity) sourceEntity).getHandle(): null, net.minecraft.core.registries.BuiltInRegistries.GAME_EVENT.get(org.bukkit.craftbukkit.util.CraftNamespacedKey.toMinecraft(gameEvent.getKey())).orElseThrow(), org.bukkit.craftbukkit.util.CraftVector.toBlockPos(position));
      }
      // Paper end
-@@ -1982,7 +2017,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
+@@ -1965,7 +2000,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
          Preconditions.checkArgument(radius >= 0, "Radius value (%s) cannot be negative", radius);
  
          Raids persistentRaid = this.world.getRaids();
@@ -1283,10 +1281,10 @@ index 6ae2d2344bb98417a110e814f4bea834cb5ee5e6..174b438c835042904444c65b557c5704
      }
  
 diff --git a/src/main/java/org/bukkit/craftbukkit/block/CraftBlock.java b/src/main/java/org/bukkit/craftbukkit/block/CraftBlock.java
-index 0ab39922e53ebeb044958f99b7f0f06391d78d31..69c0e315c77c0e4b8df048961c39f96958e21f89 100644
+index 1d03110df48147c51704e65f3ef86c1a8fa0b9e4..7c09c939d5ae4da25d6e357062fb0a3b1073962f 100644
 --- a/src/main/java/org/bukkit/craftbukkit/block/CraftBlock.java
 +++ b/src/main/java/org/bukkit/craftbukkit/block/CraftBlock.java
-@@ -81,6 +81,11 @@ public class CraftBlock implements Block {
+@@ -83,6 +83,11 @@ public class CraftBlock implements Block {
      }
  
      public net.minecraft.world.level.block.state.BlockState getBlockState() {
@@ -1298,7 +1296,7 @@ index 0ab39922e53ebeb044958f99b7f0f06391d78d31..69c0e315c77c0e4b8df048961c39f969
          return this.level.getBlockState(this.position);
      }
  
-@@ -152,6 +157,11 @@ public class CraftBlock implements Block {
+@@ -154,6 +159,11 @@ public class CraftBlock implements Block {
      }
  
      private void setData(final byte data, @net.minecraft.world.level.block.Block.UpdateFlags int flags) {
@@ -1310,7 +1308,7 @@ index 0ab39922e53ebeb044958f99b7f0f06391d78d31..69c0e315c77c0e4b8df048961c39f969
          this.level.setBlock(this.position, CraftMagicNumbers.getBlock(this.getType(), data), flags);
      }
  
-@@ -192,6 +202,11 @@ public class CraftBlock implements Block {
+@@ -194,6 +204,11 @@ public class CraftBlock implements Block {
      }
  
      public static boolean setBlockState(LevelAccessor level, BlockPos pos, net.minecraft.world.level.block.state.BlockState newState, boolean applyPhysics) {
@@ -1322,7 +1320,7 @@ index 0ab39922e53ebeb044958f99b7f0f06391d78d31..69c0e315c77c0e4b8df048961c39f969
          int updateFlags = net.minecraft.world.level.block.Block.UPDATE_CLIENTS;
          if (applyPhysics) {
              updateFlags |= net.minecraft.world.level.block.Block.UPDATE_NEIGHBORS;
-@@ -303,16 +318,31 @@ public class CraftBlock implements Block {
+@@ -305,16 +320,31 @@ public class CraftBlock implements Block {
  
      @Override
      public Biome getBiome() {
@@ -1354,7 +1352,7 @@ index 0ab39922e53ebeb044958f99b7f0f06391d78d31..69c0e315c77c0e4b8df048961c39f969
          this.getWorld().setBiome(this.getX(), this.getY(), this.getZ(), bio);
      }
  
-@@ -362,6 +392,11 @@ public class CraftBlock implements Block {
+@@ -364,6 +394,11 @@ public class CraftBlock implements Block {
  
      @Override
      public boolean isBlockFaceIndirectlyPowered(BlockFace face) {
@@ -1366,7 +1364,7 @@ index 0ab39922e53ebeb044958f99b7f0f06391d78d31..69c0e315c77c0e4b8df048961c39f969
          Direction direction = blockFaceToNotch(face);
          Preconditions.checkArgument(direction != null, face + " is not a valid cartesian face");
          if (this.level.getMinecraftWorld().hasSignal(this.position, direction)) {
-@@ -378,6 +413,11 @@ public class CraftBlock implements Block {
+@@ -380,6 +415,11 @@ public class CraftBlock implements Block {
  
      @Override
      public int getBlockPower(BlockFace face) {
@@ -1378,7 +1376,7 @@ index 0ab39922e53ebeb044958f99b7f0f06391d78d31..69c0e315c77c0e4b8df048961c39f969
          Preconditions.checkArgument(face != null, "face cannot be null");
  
          net.minecraft.world.level.Level level = this.level.getMinecraftWorld();
-@@ -474,6 +514,11 @@ public class CraftBlock implements Block {
+@@ -476,6 +516,11 @@ public class CraftBlock implements Block {
  
      @Override
      public boolean breakNaturally(ItemStack item, boolean triggerEffect, boolean dropExperience, boolean forceEffect) {
@@ -1390,7 +1388,7 @@ index 0ab39922e53ebeb044958f99b7f0f06391d78d31..69c0e315c77c0e4b8df048961c39f969
          // Order matters here, need to drop before setting to air so skulls can get their data
          BlockState state = this.getBlockState();
          net.minecraft.world.level.block.Block block = state.getBlock();
-@@ -512,6 +557,11 @@ public class CraftBlock implements Block {
+@@ -514,6 +559,11 @@ public class CraftBlock implements Block {
  
      @Override
      public boolean applyBoneMeal(BlockFace face) {
@@ -1402,7 +1400,7 @@ index 0ab39922e53ebeb044958f99b7f0f06391d78d31..69c0e315c77c0e4b8df048961c39f969
          Direction direction = blockFaceToNotch(face);
          Preconditions.checkArgument(direction != null, face + " is not a valid cartesian face");
  
-@@ -519,21 +569,22 @@ public class CraftBlock implements Block {
+@@ -521,21 +571,22 @@ public class CraftBlock implements Block {
          ServerLevel world = this.getCraftWorld().getHandle();
          UseOnContext context = new UseOnContext(world, null, InteractionHand.MAIN_HAND, Items.BONE_MEAL.getDefaultInstance(), new BlockHitResult(Vec3.ZERO, direction, this.getPosition(), false));
  
@@ -1431,7 +1429,7 @@ index 0ab39922e53ebeb044958f99b7f0f06391d78d31..69c0e315c77c0e4b8df048961c39f969
          }
  
          if (!capturedBlockStates.isEmpty()) {
-@@ -621,6 +672,11 @@ public class CraftBlock implements Block {
+@@ -623,6 +674,11 @@ public class CraftBlock implements Block {
  
      @Override
      public RayTraceResult rayTrace(Location start, Vector direction, double maxDistance, FluidCollisionMode fluidCollisionMode) {
@@ -1443,7 +1441,7 @@ index 0ab39922e53ebeb044958f99b7f0f06391d78d31..69c0e315c77c0e4b8df048961c39f969
          Preconditions.checkArgument(start != null, "Location start cannot be null");
          Preconditions.checkArgument(this.getWorld().equals(start.getWorld()), "Location start cannot be a different world");
          start.checkFinite();
-@@ -662,6 +718,11 @@ public class CraftBlock implements Block {
+@@ -664,6 +720,11 @@ public class CraftBlock implements Block {
  
      @Override
      public boolean canPlace(BlockData data) {
@@ -1455,7 +1453,7 @@ index 0ab39922e53ebeb044958f99b7f0f06391d78d31..69c0e315c77c0e4b8df048961c39f969
          Preconditions.checkArgument(data != null, "BlockData cannot be null");
  
          BlockState state = ((CraftBlockData) data).getState();
-@@ -700,17 +761,32 @@ public class CraftBlock implements Block {
+@@ -697,17 +758,32 @@ public class CraftBlock implements Block {
  
      @Override
      public void tick() {
@@ -2679,10 +2677,10 @@ index 32e426513f3e710abeda3363a4e2a08fe902c703..2655d6c0c58c27bd532d13fab723863c
      }
  
 diff --git a/src/main/java/org/bukkit/craftbukkit/entity/CraftLivingEntity.java b/src/main/java/org/bukkit/craftbukkit/entity/CraftLivingEntity.java
-index d25c6544d78dcda2b65c2fc33e19bcf6d37cc843..36f681809dde7936cc03d8164c1d9a1d6853304d 100644
+index 432bbcdac6dac722d7641616f0cd0251ce03941e..0c51651247cac306d139b0dab5f13765881019d7 100644
 --- a/src/main/java/org/bukkit/craftbukkit/entity/CraftLivingEntity.java
 +++ b/src/main/java/org/bukkit/craftbukkit/entity/CraftLivingEntity.java
-@@ -116,6 +116,7 @@ public class CraftLivingEntity extends CraftEntity implements LivingEntity {
+@@ -118,6 +118,7 @@ public class CraftLivingEntity extends CraftEntity implements LivingEntity {
  
      @Override
      public net.minecraft.world.entity.LivingEntity getHandle() {
@@ -3047,7 +3045,7 @@ index 999ccf4acdb50be8a7ef0fe4a7f687508fadcde1..80dafb9ce02b7ac7307eb8ea6fa22a76
      }
  
 diff --git a/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java b/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
-index 5acf2cfcd939708bf7845dfbc9dc36ff80add8c1..8852a7116c6d1978ebe7c2ad333dbf871ad281ae 100644
+index 03b093417020590d4a44e60dde5b04978d725957..b357dd228de0e6c9c00df103a837b1e0a7a86787 100644
 --- a/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
 +++ b/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
 @@ -241,9 +241,9 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa
@@ -3803,7 +3801,7 @@ index 6ad86ba7abac537b42f8bb43bbb8d984cbbdf052..f6880ff590fdd3e30562a24de00c6a21
      }
  
 diff --git a/src/main/java/org/bukkit/craftbukkit/event/CraftEventFactory.java b/src/main/java/org/bukkit/craftbukkit/event/CraftEventFactory.java
-index eab5b82cd40e43b155da23a7ecd749abe8616cd7..faf1dd73f21aaa63a412da4001ae68756bea8b32 100644
+index 1c7e7bd3afbfde423522278b0bd5703d737866ce..3757eb93634901f02c1b85808de03afc4b129d09 100644
 --- a/src/main/java/org/bukkit/craftbukkit/event/CraftEventFactory.java
 +++ b/src/main/java/org/bukkit/craftbukkit/event/CraftEventFactory.java
 @@ -942,7 +942,7 @@ public class CraftEventFactory {
@@ -3824,7 +3822,7 @@ index eab5b82cd40e43b155da23a7ecd749abe8616cd7..faf1dd73f21aaa63a412da4001ae6875
          if (event.callEvent()) {
              boolean result = snapshot.place(flags);
              return !checkSetResult || result;
-@@ -2413,7 +2413,7 @@ public class CraftEventFactory {
+@@ -2407,7 +2407,7 @@ public class CraftEventFactory {
  
      }
  
@@ -3833,7 +3831,7 @@ index eab5b82cd40e43b155da23a7ecd749abe8616cd7..faf1dd73f21aaa63a412da4001ae6875
  
      public static boolean callBlockLockCheckEvent(
          BlockEntity blockEntity,
-@@ -2433,7 +2433,7 @@ public class CraftEventFactory {
+@@ -2427,7 +2427,7 @@ public class CraftEventFactory {
              if (event.getResult() == org.bukkit.event.Event.Result.ALLOW) {
                  return true;
              } else if (event.getResult() == org.bukkit.event.Event.Result.DENY || !code.canUnlock(player, event.isUsingCustomKeyItemStack() ? org.bukkit.craftbukkit.inventory.CraftItemStack.asNMSCopy(event.getKeyItem()) : player.getMainHandItem())) {
@@ -3842,7 +3840,7 @@ index eab5b82cd40e43b155da23a7ecd749abe8616cd7..faf1dd73f21aaa63a412da4001ae6875
                  return false;
              }
          }
-@@ -2441,9 +2441,9 @@ public class CraftEventFactory {
+@@ -2435,9 +2435,9 @@ public class CraftEventFactory {
      }
  
      public static boolean sendChestLockedNotifications(Vec3 pos) {
@@ -4123,7 +4121,7 @@ index 2c6137746c3bb545967c73de9311eb7d9cb80d10..3afdecc8ce6fdcfc1d13a1d210c842d0
              // Older than supported
              throw new InvalidPluginException("Plugin API version " + descriptionFile.getAPIVersion() + " is lower than the minimum allowed version. Please update or replace it.");
 diff --git a/src/main/java/org/bukkit/craftbukkit/util/DelegatedLevelAccessor.java b/src/main/java/org/bukkit/craftbukkit/util/DelegatedLevelAccessor.java
-index f4c9f8fcc1dd0899186f7d940f4b68329c289b57..25d68f233130de86ec5210e0abf9c3453da67325 100644
+index 43468acd96c12ff9df08f7fd6bf47a7e0586d6e6..8b01ecb0a00e0c04969a0fa7856aa92f590a1207 100644
 --- a/src/main/java/org/bukkit/craftbukkit/util/DelegatedLevelAccessor.java
 +++ b/src/main/java/org/bukkit/craftbukkit/util/DelegatedLevelAccessor.java
 @@ -66,6 +66,13 @@ public abstract class DelegatedLevelAccessor implements WorldGenLevel {

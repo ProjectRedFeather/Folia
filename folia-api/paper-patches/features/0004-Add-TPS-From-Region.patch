@@ -52,13 +52,13 @@ index 70341319ef4727fffd598d2792cb8aa73c3aafea..af827f4eb738bc236fb2088d3d4ac0b1
      /**
       * @deprecated All methods on this class have been deprecated, see the individual methods for replacements.
 diff --git a/src/main/java/org/bukkit/Server.java b/src/main/java/org/bukkit/Server.java
-index d30cccedeb467567d95849ca945689e4b9cbba4f..9af62399a458c016024875c2c8f6214a8257d888 100644
+index 15164e6fe0d2157710c19f7aa9741a22aa239d4c..8ec9d020683081fd1540905b5f17192f603f945d 100644
 --- a/src/main/java/org/bukkit/Server.java
 +++ b/src/main/java/org/bukkit/Server.java
-@@ -2850,4 +2850,34 @@ public interface Server extends PluginMessageRecipient, net.kyori.adventure.audi
+@@ -2856,4 +2856,34 @@ public interface Server extends PluginMessageRecipient, net.kyori.adventure.audi
+      * @return The contact information, or null if not set
       */
-     void allowPausing(@NotNull org.bukkit.plugin.Plugin plugin, boolean value);
-     // Paper end - API to check if the server is sleeping
+     @Nullable String getContact();
 +    // Folia start - region TPS API
 +    /**
 +     * Gets the TPS from the region which owns the specified location, or {@code null} if no region owns

@@ -3,6 +3,16 @@ pluginManagement {
         gradlePluginPortal()
         mavenLocal()
         maven("https://repo.papermc.io/repository/maven-public/")
+        maven("https://maven.aliyun.com/repository/public")
+    }
+}
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
+    repositories {
+        maven("https://repo.papermc.io/repository/maven-public/")
+        maven("https://maven.aliyun.com/repository/public")
+        mavenCentral()
     }
 }
 
