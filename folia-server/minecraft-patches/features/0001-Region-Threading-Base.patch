@@ -7551,7 +7551,7 @@ index 4885d55afc6775386fd496a75bf2f4e02dcf0559..9719906289b970e3465d725b5cf4d270
          if (!this.haveTestsStarted()) {
              this.startTests(level);
 diff --git a/net/minecraft/network/Connection.java b/net/minecraft/network/Connection.java
-index 4cc99aa18b68cefef5a5664992ee3a5fcf979e9d..42b62851b9d7106a468214712237d59425b5ae84 100644
+index 7eab7415ef613bb1863a43f343a594f1d5f73f6a..ba8c9286010abc53fc7adb02e5cf120a9c2ac05d 100644
 --- a/net/minecraft/network/Connection.java
 +++ b/net/minecraft/network/Connection.java
 @@ -65,7 +65,7 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
@@ -7645,16 +7645,7 @@ index 4cc99aa18b68cefef5a5664992ee3a5fcf979e9d..42b62851b9d7106a468214712237d594
          }
      }
  
-@@ -473,7 +510,7 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
-             return;
-         }
- 
--        if (connected && this.pendingActions.isEmpty()) {
-+        if (false && connected && this.pendingActions.isEmpty()) { // Folia - region threading - connection fixes
-             this.channel.eventLoop().execute(task);
-         } else {
-             this.pendingActions.add(new WrappedConsumer(connection -> connection.channel.eventLoop().execute(task)));
-@@ -541,10 +578,11 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
+@@ -500,10 +537,11 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
      }
  
      public void flushChannel() {
@@ -7667,7 +7658,7 @@ index 4cc99aa18b68cefef5a5664992ee3a5fcf979e9d..42b62851b9d7106a468214712237d594
          }
      }
  
-@@ -558,53 +596,61 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
+@@ -517,53 +555,61 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
  
      // Paper start - Optimize network: Rewrite this to be safer if ran off main thread
      private boolean flushQueue() {
@@ -7684,8 +7675,8 @@ index 4cc99aa18b68cefef5a5664992ee3a5fcf979e9d..42b62851b9d7106a468214712237d594
 -        }
 -        return false;
 +        return this.processQueue(); // Folia - region threading - connection fixes
-     }
- 
++    }
++
 +    // Folia start - region threading - connection fixes
 +    // allow only one thread to be flushing the queue at once to ensure packets are written in the order they are sent
 +    // into the queue
@@ -7693,8 +7684,8 @@ index 4cc99aa18b68cefef5a5664992ee3a5fcf979e9d..42b62851b9d7106a468214712237d594
 +
 +    private static boolean canWrite(WrappedConsumer queued) {
 +        return queued != null && (!(queued instanceof PacketSendAction packet) || packet.packet.isReady());
-+    }
-+
+     }
+ 
 +    private boolean canWritePackets() {
 +        return canWrite(this.pendingActions.peek());
 +    }
@@ -7763,7 +7754,7 @@ index 4cc99aa18b68cefef5a5664992ee3a5fcf979e9d..42b62851b9d7106a468214712237d594
      }
      // Paper end - Optimize network
  
-@@ -613,17 +659,43 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
+@@ -572,17 +618,43 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
      private static int currTick; // Paper - Buffer joins to world
      public void tick() {
          this.flushQueue();
@@ -7798,13 +7789,13 @@ index 4cc99aa18b68cefef5a5664992ee3a5fcf979e9d..42b62851b9d7106a468214712237d594
 +                this.setReadOnly();
 +                return;
 +            }
-+        }
+         }
+-        // Paper end - Buffer joins to world
 +        if (!this.isConnected()) {
 +            // disconnected from above
 +            this.handleDisconnection();
 +            return;
-         }
--        // Paper end - Buffer joins to world
++        }
 +        // Folia end - region threading
          if (this.packetListener instanceof TickablePacketListener tickable) {
              // Paper start - Buffer joins to world
@@ -7815,7 +7806,7 @@ index 4cc99aa18b68cefef5a5664992ee3a5fcf979e9d..42b62851b9d7106a468214712237d594
                  // Paper start - detailed watchdog information
                  net.minecraft.network.PacketProcessor.packetProcessing.push(this.packetListener);
                  try {
-@@ -634,7 +706,7 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
+@@ -593,7 +665,7 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
              } // Paper end - Buffer joins to world
          }
  
@@ -7824,7 +7815,7 @@ index 4cc99aa18b68cefef5a5664992ee3a5fcf979e9d..42b62851b9d7106a468214712237d594
              this.handleDisconnection();
          }
  
-@@ -685,6 +757,7 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
+@@ -644,6 +716,7 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
              this.channel.close().awaitUninterruptibly();
              this.disconnectionDetails = details;
          }
@@ -7832,7 +7823,7 @@ index 4cc99aa18b68cefef5a5664992ee3a5fcf979e9d..42b62851b9d7106a468214712237d594
      }
  
      public void disconnectNonBlocking(final DisconnectionDetails details) {
-@@ -924,10 +997,10 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
+@@ -883,10 +956,10 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
  
      private void handleDisconnection(final boolean returnIfChannelIsOpen) {
          if (this.channel != null && (!returnIfChannelIsOpen || !this.channel.isOpen())) {
@@ -7845,7 +7836,7 @@ index 4cc99aa18b68cefef5a5664992ee3a5fcf979e9d..42b62851b9d7106a468214712237d594
                  PacketListener packetListener = this.getPacketListener();
                  PacketListener disconnectListener = packetListener != null ? packetListener : this.disconnectListener;
                  if (disconnectListener != null) {
-@@ -956,6 +1029,21 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
+@@ -915,6 +988,21 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
                      }
                  }
                  // Paper end - Add PlayerConnectionCloseEvent
@@ -7867,7 +7858,7 @@ index 4cc99aa18b68cefef5a5664992ee3a5fcf979e9d..42b62851b9d7106a468214712237d594
              }
          }
      }
-@@ -981,15 +1069,25 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
+@@ -940,15 +1028,25 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
      // Paper start - Optimize network
      public void clearPacketQueue() {
          final net.minecraft.server.level.ServerPlayer player = getPlayer();
@@ -10547,7 +10538,7 @@ index cf8c0249b89147d49f887b0659ec2229b66fe1c4..7c020a99c58bfdbe8174705c48e483ca
          super.stopServer();
          //Util.shutdownExecutors(); // Paper - Improved watchdog support; moved into super
 diff --git a/net/minecraft/server/level/ChunkMap.java b/net/minecraft/server/level/ChunkMap.java
-index 0087bf40be7e13639a32ce2328762f28c96333d9..11306c277a77fbf46ab27611713540f31394f1d4 100644
+index eb80bee1b52dfbfd58b118225595a014e7664079..a908582358c02835250556ddf7aef7b984a378c5 100644
 --- a/net/minecraft/server/level/ChunkMap.java
 +++ b/net/minecraft/server/level/ChunkMap.java
 @@ -133,8 +133,8 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
@@ -14666,7 +14657,7 @@ index 2afcbc45d207825527763aa6066d4cf01ac6e1fb..24074e9ca5542c8ac3d8c2d8cea0aa76
              BlockPos pos = lastClimbablePos.get();
              BlockState blockState = level.getBlockState(pos);
 diff --git a/net/minecraft/world/entity/Entity.java b/net/minecraft/world/entity/Entity.java
-index 6cd67e16b48d7cbe40091a0f27bf43d8c2d69c2a..5873f493fbfe799f2ff7b5da573226ec57bc6952 100644
+index 7d5ba501bcd2a1e4d1525451a9bc0ef66f5812d8..d2893e36291b43759a430b02a040b8527312c86b 100644
 --- a/net/minecraft/world/entity/Entity.java
 +++ b/net/minecraft/world/entity/Entity.java
 @@ -174,7 +174,7 @@ public abstract class Entity
@@ -15660,7 +15651,7 @@ index 6cd67e16b48d7cbe40091a0f27bf43d8c2d69c2a..5873f493fbfe799f2ff7b5da573226ec
          // Paper start - Fix item duplication and teleport issues
          if ((!this.isAlive() || !this.valid) && (transition.newLevel() != this.level)) {
              LOGGER.warn("Illegal Entity Teleport {} to {}:{}", this, transition.newLevel(), transition.position(), new Throwable());
-@@ -4430,6 +5249,12 @@ public abstract class Entity
+@@ -4437,6 +5256,12 @@ public abstract class Entity
          }
      }
  
@@ -15673,7 +15664,7 @@ index 6cd67e16b48d7cbe40091a0f27bf43d8c2d69c2a..5873f493fbfe799f2ff7b5da573226ec
      protected void removeAfterChangingDimensions() {
          this.setRemoved(Entity.RemovalReason.CHANGED_DIMENSION, null); // CraftBukkit - add Bukkit remove cause
          if (this instanceof Leashable leashable && leashable.isLeashed()) { // Paper - only call if it is leashed
-@@ -4778,6 +5603,12 @@ public abstract class Entity
+@@ -4785,6 +5610,12 @@ public abstract class Entity
      }
  
      public void startSeenByPlayer(final ServerPlayer player) {
@@ -15686,7 +15677,7 @@ index 6cd67e16b48d7cbe40091a0f27bf43d8c2d69c2a..5873f493fbfe799f2ff7b5da573226ec
      }
  
      public void stopSeenByPlayer(final ServerPlayer player) {
-@@ -4787,6 +5618,12 @@ public abstract class Entity
+@@ -4794,6 +5625,12 @@ public abstract class Entity
              new io.papermc.paper.event.player.PlayerUntrackEntityEvent(player.getBukkitEntity(), this.getBukkitEntity()).callEvent();
          }
          // Paper end - entity tracking events
@@ -15699,7 +15690,7 @@ index 6cd67e16b48d7cbe40091a0f27bf43d8c2d69c2a..5873f493fbfe799f2ff7b5da573226ec
      }
  
      public float rotate(final Rotation rotation) {
-@@ -5213,7 +6050,8 @@ public abstract class Entity
+@@ -5220,7 +6057,8 @@ public abstract class Entity
              return;
          }
          // Paper end - Block invalid positions and bounding box
@@ -15709,7 +15700,7 @@ index 6cd67e16b48d7cbe40091a0f27bf43d8c2d69c2a..5873f493fbfe799f2ff7b5da573226ec
              synchronized (this.posLock) { // Paper - detailed watchdog information
              this.position = new Vec3(x, y, z);
              } // Paper - detailed watchdog information
-@@ -5246,7 +6084,7 @@ public abstract class Entity
+@@ -5253,7 +6091,7 @@ public abstract class Entity
          }
          // Paper start - Block invalid positions and bounding box; don't allow desync of pos and AABB
          // hanging has its own special logic
@@ -15718,7 +15709,7 @@ index 6cd67e16b48d7cbe40091a0f27bf43d8c2d69c2a..5873f493fbfe799f2ff7b5da573226ec
              this.setBoundingBox(this.makeBoundingBox());
          }
          // Paper end - Block invalid positions and bounding box
-@@ -5365,6 +6203,12 @@ public abstract class Entity
+@@ -5372,6 +6210,12 @@ public abstract class Entity
          return this.removalReason != null;
      }
  
@@ -15731,7 +15722,7 @@ index 6cd67e16b48d7cbe40091a0f27bf43d8c2d69c2a..5873f493fbfe799f2ff7b5da573226ec
      public Entity.@Nullable RemovalReason getRemovalReason() {
          return this.removalReason;
      }
-@@ -5379,6 +6223,9 @@ public abstract class Entity
+@@ -5386,6 +6230,9 @@ public abstract class Entity
          // Paper end - rewrite chunk system
          org.bukkit.craftbukkit.event.CraftEventFactory.callEntityRemoveEvent(this, cause); // CraftBukkit
          final boolean alreadyRemoved = this.removalReason != null; // Paper - Folia schedulers
@@ -15741,7 +15732,7 @@ index 6cd67e16b48d7cbe40091a0f27bf43d8c2d69c2a..5873f493fbfe799f2ff7b5da573226ec
          if (this.removalReason == null) {
              this.removalReason = reason;
              this.removeEventCause = cause; // Paper
-@@ -5407,6 +6254,10 @@ public abstract class Entity
+@@ -5414,6 +6261,10 @@ public abstract class Entity
          // Paper end
      }
  
@@ -15752,7 +15743,7 @@ index 6cd67e16b48d7cbe40091a0f27bf43d8c2d69c2a..5873f493fbfe799f2ff7b5da573226ec
      // Paper start - Folia schedulers
      /**
       * Invoked only when the entity is truly removed from the server, never to be added to any world.
-@@ -5418,7 +6269,7 @@ public abstract class Entity
+@@ -5425,7 +6276,7 @@ public abstract class Entity
      // Paper end - Folia schedulers
      // Paper start - optimise Folia entity scheduler
      public final void registerScheduler() {
@@ -17447,7 +17438,7 @@ index 445c5cafad71028171c1f261939661775dd7f2bd..f237d44dc6c0e794a274669ffa9ebc06
      // Paper end
  
 diff --git a/net/minecraft/world/inventory/AbstractContainerMenu.java b/net/minecraft/world/inventory/AbstractContainerMenu.java
-index 0fc402ed7966f7e7d95f7091dabbe46a26a8ca96..75c44e883877121d8c1b001a158718daaeb79218 100644
+index 08a4311adcba2b66f47e1e613fd73ff1312d5d97..9ab302f007e7a18ebdfdeb3991d1fd5c4af392ac 100644
 --- a/net/minecraft/world/inventory/AbstractContainerMenu.java
 +++ b/net/minecraft/world/inventory/AbstractContainerMenu.java
 @@ -725,7 +725,7 @@ public abstract class AbstractContainerMenu {
@@ -17656,7 +17647,7 @@ index 75d7e50f7724a3bb42932f7b643a2778757ac600..756d71de0878e90308ca84d93ae0f4d2
                  : new LodestoneTracker(Optional.empty(), true);
          } else {
 diff --git a/net/minecraft/world/level/BaseCommandBlock.java b/net/minecraft/world/level/BaseCommandBlock.java
-index e73026529520c1bc641681ad0709906101b48a4f..664422d93449a11b545832558326dfbe8f2cefd7 100644
+index d80d63f0283f2da468a6d328755e9b2064713bb7..cf29e272e8a7c7d08bfee0c8e9535a1be44f6438 100644
 --- a/net/minecraft/world/level/BaseCommandBlock.java
 +++ b/net/minecraft/world/level/BaseCommandBlock.java
 @@ -91,6 +91,7 @@ public abstract class BaseCommandBlock {

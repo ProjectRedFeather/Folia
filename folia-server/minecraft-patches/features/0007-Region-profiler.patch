@@ -946,7 +946,7 @@ index 34ab70c2806800b50bd6f54260c74a9e5a8fdca5..ed9acda2cb42672d9e183dc88c2ad2d7
          //this.playerList.tick(); // Folia - region threading
          profiler.popPush("debugSubscribers");
 diff --git a/net/minecraft/server/level/ChunkMap.java b/net/minecraft/server/level/ChunkMap.java
-index 11306c277a77fbf46ab27611713540f31394f1d4..b18ffbe0d773f2d8e61848ac6ded6ed61d817442 100644
+index a908582358c02835250556ddf7aef7b984a378c5..8f420d0dd214da217e50401a142d4a11bd19b8cd 100644
 --- a/net/minecraft/server/level/ChunkMap.java
 +++ b/net/minecraft/server/level/ChunkMap.java
 @@ -387,12 +387,17 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP

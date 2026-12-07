@@ -448,10 +448,10 @@ index 9ac126b51a739782c76b77676c2a64f417bf1860..15f369d6e5f19ba3ecd5d258fafc8884
 +    // Folia end - threaded regions
  }
 diff --git a/src/main/java/io/papermc/paper/configuration/WorldConfiguration.java b/src/main/java/io/papermc/paper/configuration/WorldConfiguration.java
-index 82af60c91cdb16b95649ca71dc99401794784f11..324146e0e7e7eab7bbd6bd13ee88934aea29f82b 100644
+index 2bbf17f0bb5d2dfc3fe524c0d477b44e8753ebb2..bc7bccdaf3b0d6e1faa7da8bc467b536b5fbf7fa 100644
 --- a/src/main/java/io/papermc/paper/configuration/WorldConfiguration.java
 +++ b/src/main/java/io/papermc/paper/configuration/WorldConfiguration.java
-@@ -1130,6 +1130,7 @@ public class WorldConfiguration extends ConfigurationPart {
+@@ -1133,6 +1133,7 @@ public class WorldConfiguration extends ConfigurationPart {
  
          @PostProcess
          private void postProcess() {
@@ -1276,7 +1276,7 @@ index 530e062171c4b3f67bca973ee98670c3e852d90b..7f83fd7cb50a73af4a1d289d40f8ae54
      }
  
 diff --git a/src/main/java/org/bukkit/craftbukkit/block/CraftBlock.java b/src/main/java/org/bukkit/craftbukkit/block/CraftBlock.java
-index 1d03110df48147c51704e65f3ef86c1a8fa0b9e4..7c09c939d5ae4da25d6e357062fb0a3b1073962f 100644
+index dd8a127ce7cb97c7f6aab6b9077d8d0bc03431f2..80039a289c58577b7d3be1deaba7e56627ddc66d 100644
 --- a/src/main/java/org/bukkit/craftbukkit/block/CraftBlock.java
 +++ b/src/main/java/org/bukkit/craftbukkit/block/CraftBlock.java
 @@ -83,6 +83,11 @@ public class CraftBlock implements Block {
@@ -2672,7 +2672,7 @@ index 32e426513f3e710abeda3363a4e2a08fe902c703..2655d6c0c58c27bd532d13fab723863c
      }
  
 diff --git a/src/main/java/org/bukkit/craftbukkit/entity/CraftLivingEntity.java b/src/main/java/org/bukkit/craftbukkit/entity/CraftLivingEntity.java
-index 432bbcdac6dac722d7641616f0cd0251ce03941e..0c51651247cac306d139b0dab5f13765881019d7 100644
+index c4dc9ba475d2c2f36fac592f54b92894d66d4e8c..210ea9a2e192a53bafe8803c45edbc26f9ed4b3c 100644
 --- a/src/main/java/org/bukkit/craftbukkit/entity/CraftLivingEntity.java
 +++ b/src/main/java/org/bukkit/craftbukkit/entity/CraftLivingEntity.java
 @@ -118,6 +118,7 @@ public class CraftLivingEntity extends CraftEntity implements LivingEntity {
