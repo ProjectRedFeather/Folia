@@ -848,7 +848,7 @@ index 2ca0afce68fb7a41f6af0d4f7fd10a9cdbadce17..db9a4984f09e78db42bf73d6c8610f7d
                      if (e instanceof ReportedException re && re.getCause() instanceof OutOfMemoryError) {
                          throw PacketUtils.makeReportedException(e, (Packet<? extends T>)this.packet, this.listener);
 diff --git a/net/minecraft/server/MinecraftServer.java b/net/minecraft/server/MinecraftServer.java
-index 8e2e1a4738300d80c04b72573dd6c3424d8958bc..6790b89b8b2c72dd31ff5b9cf578b210bd146ebe 100644
+index 34ab70c2806800b50bd6f54260c74a9e5a8fdca5..ed9acda2cb42672d9e183dc88c2ad2d7c6991128 100644
 --- a/net/minecraft/server/MinecraftServer.java
 +++ b/net/minecraft/server/MinecraftServer.java
 @@ -1639,6 +1639,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
@@ -946,7 +946,7 @@ index 8e2e1a4738300d80c04b72573dd6c3424d8958bc..6790b89b8b2c72dd31ff5b9cf578b210
          //this.playerList.tick(); // Folia - region threading
          profiler.popPush("debugSubscribers");
 diff --git a/net/minecraft/server/level/ChunkMap.java b/net/minecraft/server/level/ChunkMap.java
-index ebebf3850429b122bc4f9ec0552b3c9e85437964..2d9257831fd4aa88e5bf4af9a8ad859b62022eb6 100644
+index 11306c277a77fbf46ab27611713540f31394f1d4..b18ffbe0d773f2d8e61848ac6ded6ed61d817442 100644
 --- a/net/minecraft/server/level/ChunkMap.java
 +++ b/net/minecraft/server/level/ChunkMap.java
 @@ -387,12 +387,17 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
@@ -998,7 +998,7 @@ index ebebf3850429b122bc4f9ec0552b3c9e85437964..2d9257831fd4aa88e5bf4af9a8ad859b
      // Paper end - optimise entity tracker
  
 diff --git a/net/minecraft/server/level/ServerChunkCache.java b/net/minecraft/server/level/ServerChunkCache.java
-index 85c674911c42bf639448bd95c4fd218ceec4c18b..229708f835dc430b4fc73ee097902c88ef8e5d19 100644
+index 8fc043ed373ec2eced7bdfe4160bc1ab30efe003..9a45044e5d66891cb736dfad27b8da0b739b9ea2 100644
 --- a/net/minecraft/server/level/ServerChunkCache.java
 +++ b/net/minecraft/server/level/ServerChunkCache.java
 @@ -163,6 +163,8 @@ public class ServerChunkCache extends ChunkSource implements ca.spottedleaf.moon
@@ -1035,7 +1035,7 @@ index 85c674911c42bf639448bd95c4fd218ceec4c18b..229708f835dc430b4fc73ee097902c88
          ProfilerFiller profiler = Profiler.get();
          profiler.push("purge");
 +        foliaProfiler.startTimer(ca.spottedleaf.leafprofiler.LProfilerRegistry.CHUNK_HOLDER_MANAGER_TICK); try { // Folia - profiler
-         if (this.level.tickRateManager().runsNormally() || !tickChunks || this.level.spigotConfig.unloadFrozenChunks) { // Spigot
+         if (this.level.tickRateManager().runsNormally() || !tickChunks || this.level.paperConfig().chunks.unloadFrozenChunks) { // Spigot
              this.ticketStorage.purgeStaleTickets(this.chunkMap);
          }
  
@@ -1125,7 +1125,7 @@ index 85c674911c42bf639448bd95c4fd218ceec4c18b..229708f835dc430b4fc73ee097902c88
  
          profiler.pop();
 diff --git a/net/minecraft/server/level/ServerLevel.java b/net/minecraft/server/level/ServerLevel.java
-index e344e28c6b88b50f5f40bc922602256a51296ee3..c51cca34b2cf1837f0025c21dcee1686ba705e7f 100644
+index 3c35de4742356c7df2908c3d377222524205e5bb..4f3c7f1cc3a2d67d3fa7770acebdf3f9fac91b59 100644
 --- a/net/minecraft/server/level/ServerLevel.java
 +++ b/net/minecraft/server/level/ServerLevel.java
 @@ -814,6 +814,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
@@ -1259,7 +1259,7 @@ index e344e28c6b88b50f5f40bc922602256a51296ee3..c51cca34b2cf1837f0025c21dcee1686
      }
  
 diff --git a/net/minecraft/server/players/PlayerList.java b/net/minecraft/server/players/PlayerList.java
-index dac4438141caeff9a2c4c832b6ebd65e6c8b0c92..fc3bf0d28c4ff87b7145676e33ad5462f1439c13 100644
+index 9e54ea0e2588cf8e22b8e2d589f530c04c0754d7..6f2ee7dfe35a3446856508cb9864af05a1406d72 100644
 --- a/net/minecraft/server/players/PlayerList.java
 +++ b/net/minecraft/server/players/PlayerList.java
 @@ -1037,6 +1037,7 @@ public abstract class PlayerList {
@@ -1277,7 +1277,7 @@ index dac4438141caeff9a2c4c832b6ebd65e6c8b0c92..fc3bf0d28c4ff87b7145676e33ad5462
 +                profiler.startTimer(ca.spottedleaf.leafprofiler.LProfilerRegistry.PLAYER_SAVE); try { // Folia - profiler
                  this.save(player);
 +                } finally { profiler.stopTimer(ca.spottedleaf.leafprofiler.LProfilerRegistry.PLAYER_SAVE); } // Folia - profiler
-                 if (interval != -1 && ++numSaved >= io.papermc.paper.configuration.GlobalConfiguration.get().playerAutoSave.maxPerTick()) {
+                 if (interval != -1 && ++numSaved >= io.papermc.paper.configuration.GlobalConfiguration.get().players.autoSave.maxPerTick()) {
                      break;
                  }
 diff --git a/net/minecraft/world/entity/EntityType.java b/net/minecraft/world/entity/EntityType.java
@@ -1324,10 +1324,10 @@ index 9cd12e7781349a2d0b1dd2c41651409af1684db5..1dd323e48ac85e607051026b16170aab
          }
      }
 diff --git a/net/minecraft/world/level/Level.java b/net/minecraft/world/level/Level.java
-index d24aefd1d41c9dbba27fa9cef22194fc6075a2ff..11a45518cd6818ad222a928398ab3e173502ea3e 100644
+index 4028682e9c603aece7d97d6ea30340ab7d7577f4..3d7359eb86eeba98de88591885b92ba9ff1cad3c 100644
 --- a/net/minecraft/world/level/Level.java
 +++ b/net/minecraft/world/level/Level.java
-@@ -194,6 +194,9 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
+@@ -188,6 +188,9 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
      public final ca.spottedleaf.moonrise.patches.chunk_system.level.entity.EntityLookup moonrise$getEntityLookup() {
          return this.entityLookup;
      }
@@ -1337,7 +1337,7 @@ index d24aefd1d41c9dbba27fa9cef22194fc6075a2ff..11a45518cd6818ad222a928398ab3e17
  
      @Override
      public final void moonrise$setEntityLookup(final ca.spottedleaf.moonrise.patches.chunk_system.level.entity.EntityLookup entityLookup) {
-@@ -882,6 +885,9 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
+@@ -874,6 +877,9 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
          this.damageSources = new DamageSources(registryAccess);
          this.entityLookup = new ca.spottedleaf.moonrise.patches.chunk_system.level.entity.dfl.DefaultEntityLookup(this); // Paper - rewrite chunk system
          this.chunkPacketBlockController = this.paperConfig().anticheat.antiXray.enabled ? new io.papermc.paper.antixray.ChunkPacketBlockControllerAntiXray(this, executor) : io.papermc.paper.antixray.ChunkPacketBlockController.NO_OPERATION_INSTANCE; // Paper - Anti-Xray
@@ -1347,7 +1347,7 @@ index d24aefd1d41c9dbba27fa9cef22194fc6075a2ff..11a45518cd6818ad222a928398ab3e17
      }
  
      public int getNextEntityId() {
-@@ -1537,11 +1543,15 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
+@@ -1529,11 +1535,15 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
      }
  
      public void tickBlockEntities() {
@@ -1363,7 +1363,7 @@ index d24aefd1d41c9dbba27fa9cef22194fc6075a2ff..11a45518cd6818ad222a928398ab3e17
          // Paper - Fix MC-117075 use removeAll - remove iterator in favour of indexed for loop, ensuring compile error if something uses iter incorrectly
          boolean tickBlockEntities = this.tickRateManager().runsNormally();
  
-@@ -1565,6 +1575,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
+@@ -1557,6 +1567,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
          }
  
          blockEntityTickers.removeAll(toRemove); // Paper - Fix MC-117075 use removeAll // Folia - regionised ticking

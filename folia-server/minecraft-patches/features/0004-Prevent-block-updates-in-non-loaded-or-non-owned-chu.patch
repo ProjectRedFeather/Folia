@@ -9,10 +9,10 @@ add explicit block update suppression techniques, it's better
 than the server crashing.
 
 diff --git a/net/minecraft/world/level/Level.java b/net/minecraft/world/level/Level.java
-index db1c2bde2c3c2c5d8a93e94e5ee6171e92ef6322..d24aefd1d41c9dbba27fa9cef22194fc6075a2ff 100644
+index 4afdd1a065832a95e3310d8572325da53f1e9ff5..4028682e9c603aece7d97d6ea30340ab7d7577f4 100644
 --- a/net/minecraft/world/level/Level.java
 +++ b/net/minecraft/world/level/Level.java
-@@ -2138,7 +2138,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
+@@ -2130,7 +2130,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
      public void updateNeighbourForOutputSignal(final BlockPos pos, final Block changedBlock) {
          for (Direction direction : Direction.Plane.HORIZONTAL) {
              BlockPos relativePos = pos.relative(direction);

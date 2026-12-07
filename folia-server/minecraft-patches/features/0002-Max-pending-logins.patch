@@ -19,7 +19,7 @@ index 10d649057cebca9f5c6b9920996ce154d8af2abb..fd2fa84d20d1be5c799ddabefccda87c
  
          if (this.state == ServerLoginPacketListenerImpl.State.WAITING_FOR_DUPE_DISCONNECT
 diff --git a/net/minecraft/server/players/PlayerList.java b/net/minecraft/server/players/PlayerList.java
-index 602a7cf07755e2bc4a68b6f97dc1f34702f8901d..dac4438141caeff9a2c4c832b6ebd65e6c8b0c92 100644
+index 8c3721cd422d4896a1b62595b8b1ec67320bbe77..9e54ea0e2588cf8e22b8e2d589f530c04c0754d7 100644
 --- a/net/minecraft/server/players/PlayerList.java
 +++ b/net/minecraft/server/players/PlayerList.java
 @@ -150,6 +150,17 @@ public abstract class PlayerList {

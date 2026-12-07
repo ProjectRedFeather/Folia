@@ -18,7 +18,7 @@ index 20a0f56dc213509b0cef89e2d4669ec18a81a36f..a000e8a944ce1c4648e783d45dbd121a
 +    public static final int PASSENGER_DESYNC_CHECK = GLOBAL_REGISTRY.createType(ProfileType.TIMER, "Check Passenger Desync"); // Folia - fix passenger desync
  }
 diff --git a/net/minecraft/server/MinecraftServer.java b/net/minecraft/server/MinecraftServer.java
-index 6790b89b8b2c72dd31ff5b9cf578b210bd146ebe..ee20efaa253ef0f5f9e60f0a69f8caf6c0f3ec29 100644
+index ed9acda2cb42672d9e183dc88c2ad2d7c6991128..3634d64656eed2d0d5a9035e817cdd599cf131c7 100644
 --- a/net/minecraft/server/MinecraftServer.java
 +++ b/net/minecraft/server/MinecraftServer.java
 @@ -1716,6 +1716,16 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
@@ -39,7 +39,7 @@ index 6790b89b8b2c72dd31ff5b9cf578b210bd146ebe..ee20efaa253ef0f5f9e60f0a69f8caf6
          // Folia end - region threading
          //this.tickCount++; // Folia - region threading
 diff --git a/net/minecraft/world/entity/Entity.java b/net/minecraft/world/entity/Entity.java
-index 07c90671cb46ed36e6f014ea3498e29631e3e9c9..aa6e3b4b1819caac282957079e2014d130cbc4da 100644
+index 5873f493fbfe799f2ff7b5da573226ec57bc6952..21ea44dcd15dc7bae7068725af4be67ee275a935 100644
 --- a/net/minecraft/world/entity/Entity.java
 +++ b/net/minecraft/world/entity/Entity.java
 @@ -5024,6 +5024,80 @@ public abstract class Entity
