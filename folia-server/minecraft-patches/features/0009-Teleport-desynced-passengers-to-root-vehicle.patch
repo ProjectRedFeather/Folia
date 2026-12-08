@@ -39,7 +39,7 @@ index ed9acda2cb42672d9e183dc88c2ad2d7c6991128..3634d64656eed2d0d5a9035e817cdd59
          // Folia end - region threading
          //this.tickCount++; // Folia - region threading
 diff --git a/net/minecraft/world/entity/Entity.java b/net/minecraft/world/entity/Entity.java
-index d2893e36291b43759a430b02a040b8527312c86b..19fc941007fb2fb8592eb702a007b3486161f692 100644
+index d51fe7d1ae13972f363e33b5e3e41b5f8800748d..5f972a92c4e9b43e318e614f12859e347eadcfbd 100644
 --- a/net/minecraft/world/entity/Entity.java
 +++ b/net/minecraft/world/entity/Entity.java
 @@ -5024,6 +5024,80 @@ public abstract class Entity

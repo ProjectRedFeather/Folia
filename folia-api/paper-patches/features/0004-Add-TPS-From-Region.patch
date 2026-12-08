@@ -5,10 +5,10 @@ Subject: [PATCH] Add TPS From Region
 
 
 diff --git a/src/main/java/org/bukkit/Bukkit.java b/src/main/java/org/bukkit/Bukkit.java
-index 70341319ef4727fffd598d2792cb8aa73c3aafea..af827f4eb738bc236fb2088d3d4ac0b1a6b2d752 100644
+index 67f2a707849f5b270141ca0f5b0fdf759c841609..85695c2f714220f1958f7845f9042ed71588504e 100644
 --- a/src/main/java/org/bukkit/Bukkit.java
 +++ b/src/main/java/org/bukkit/Bukkit.java
-@@ -3075,6 +3075,42 @@ public final class Bukkit {
+@@ -3081,6 +3081,42 @@ public final class Bukkit {
          return server.isGlobalTickThread();
      }
      // Paper end - Folia region threading API
@@ -52,11 +52,11 @@ index 70341319ef4727fffd598d2792cb8aa73c3aafea..af827f4eb738bc236fb2088d3d4ac0b1
      /**
       * @deprecated All methods on this class have been deprecated, see the individual methods for replacements.
 diff --git a/src/main/java/org/bukkit/Server.java b/src/main/java/org/bukkit/Server.java
-index cabdc9a2be761d3500739d0bf48113d318985ddd..5deea3bf0a76a76a51fcb3d53ee02391579ba82f 100644
+index 832dd1f220458b04314558fb08c8dad51a206ef2..acb92a90a4880c76338cb9a8f85fdf6db2c8b29b 100644
 --- a/src/main/java/org/bukkit/Server.java
 +++ b/src/main/java/org/bukkit/Server.java
 @@ -2809,4 +2809,34 @@ public interface Server extends PluginMessageRecipient, net.kyori.adventure.audi
-      * @return The contact information, or null if not set
+      * @return The contact information, or {@code null} if not set
       */
      @Nullable String getContact();
 +    // Folia start - region TPS API

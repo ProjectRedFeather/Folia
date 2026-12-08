@@ -7306,7 +7306,7 @@ index 0000000000000000000000000000000000000000..c167179775ec09877808d91eb04b3cdb
 +}
 \ No newline at end of file
 diff --git a/net/minecraft/commands/CommandSourceStack.java b/net/minecraft/commands/CommandSourceStack.java
-index a6c655fd66a74a5426000ade44a61406768271f8..5d317b7990f989a1bacb9271c4f0c058d0f101ca 100644
+index ad0073098d0a5923989228fd092b9e5c82d43a3a..2235ca2a61c54226a5c0e5d9838810cf7f5b626d 100644
 --- a/net/minecraft/commands/CommandSourceStack.java
 +++ b/net/minecraft/commands/CommandSourceStack.java
 @@ -100,7 +100,7 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
@@ -10307,7 +10307,7 @@ index e5a9da30e339354b9da23873ffffc8e3267f8f4a..9f124e72dce9e0873394086f63a92238
      }
  }
 diff --git a/net/minecraft/server/commands/WorldBorderCommand.java b/net/minecraft/server/commands/WorldBorderCommand.java
-index 7a723ed2abec2ef0d31943c3ed9e6660821d0e4b..21a6f84fdd52eb0fc21e50abf62a33628d6ca75e 100644
+index 9cc0c8728bcc07cc2bbdc7aa69b653fce6fa6443..673a399410397baf89a76703f7c7c485088c6c2b 100644
 --- a/net/minecraft/server/commands/WorldBorderCommand.java
 +++ b/net/minecraft/server/commands/WorldBorderCommand.java
 @@ -125,7 +125,17 @@ public class WorldBorderCommand {
@@ -12390,7 +12390,7 @@ index 063dc2cf6c81519168e73d5a9ec35b327ef2d67b..3c35de4742356c7df2908c3d37722252
  
      private static long currentLagCompensationTick() {
 diff --git a/net/minecraft/server/level/ServerPlayer.java b/net/minecraft/server/level/ServerPlayer.java
-index 2a2f8c9418b6520cae23f33d1ef36aaa79c084de..56f131233a7bb86918b84f702b3161ca35b05cc6 100644
+index 1df6104787353d33f45f8c1596e3f91eb9678f71..2ca1e5100baa5b280d7f5412d9d2b0674a6f47ce 100644
 --- a/net/minecraft/server/level/ServerPlayer.java
 +++ b/net/minecraft/server/level/ServerPlayer.java
 @@ -216,7 +216,7 @@ import org.slf4j.Logger;
@@ -14657,7 +14657,7 @@ index 2afcbc45d207825527763aa6066d4cf01ac6e1fb..24074e9ca5542c8ac3d8c2d8cea0aa76
              BlockPos pos = lastClimbablePos.get();
              BlockState blockState = level.getBlockState(pos);
 diff --git a/net/minecraft/world/entity/Entity.java b/net/minecraft/world/entity/Entity.java
-index 7d5ba501bcd2a1e4d1525451a9bc0ef66f5812d8..d2893e36291b43759a430b02a040b8527312c86b 100644
+index 8c1ab6bb8b03ecba4ee26544e583fd391e0c5731..d51fe7d1ae13972f363e33b5e3e41b5f8800748d 100644
 --- a/net/minecraft/world/entity/Entity.java
 +++ b/net/minecraft/world/entity/Entity.java
 @@ -174,7 +174,7 @@ public abstract class Entity
@@ -15872,7 +15872,7 @@ index 107d81bd60c5129ffb2f651df8f7fdb84f5dccef..03e9dfd290ce6c70bd79bdd6ca15e7a3
                  return;
              }
 diff --git a/net/minecraft/world/entity/LivingEntity.java b/net/minecraft/world/entity/LivingEntity.java
-index c169c763fa3e3455eebcc4a3f58127317ba25441..20b76505f7615bdaad0a2cc93810fa0e7d4c5fbf 100644
+index a6033a07a90b4a2e95f66f18a64408cb89ec9402..9f5e0ca953c23013bc88e81de5439bfbbf723159 100644
 --- a/net/minecraft/world/entity/LivingEntity.java
 +++ b/net/minecraft/world/entity/LivingEntity.java
 @@ -277,7 +277,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
@@ -16015,7 +16015,7 @@ index c169c763fa3e3455eebcc4a3f58127317ba25441..20b76505f7615bdaad0a2cc93810fa0e
          this.setPose(Pose.STANDING);
          this.setPos(pos.x, pos.y, pos.z);
 diff --git a/net/minecraft/world/entity/Mob.java b/net/minecraft/world/entity/Mob.java
-index 24be8389694e2b7a76a9eb539bb45d9efc900f4d..1a65fce365466e6ad01fc62a014a868aa83ebf91 100644
+index 01a65063090515088670446c8c2efc6afad0ec84..966053369b3102c0831bf1c0e55b6ee90e7cadf4 100644
 --- a/net/minecraft/world/entity/Mob.java
 +++ b/net/minecraft/world/entity/Mob.java
 @@ -272,8 +272,20 @@ public abstract class Mob extends LivingEntity implements Targeting, EquipmentUs
@@ -16855,7 +16855,7 @@ index cbf8cc463de1b94da1c2d898de49de1b2e5a0efd..53fb8b3502d42207ec9cbfffb06b9833
              if (this.attachedToEntity != null) {
                  Vec3 handAngle;
 diff --git a/net/minecraft/world/entity/projectile/FishingHook.java b/net/minecraft/world/entity/projectile/FishingHook.java
-index 15caf78d5ede6d1c2ff03ac3493cb060d9e6a2d3..7aaad77dfbf93f98793d67bfbd267328820d7953 100644
+index c579065df36567377d7898508dc9bc494dbe01d2..025f0d19d291ada84db44847ab28ad3fc640ce7e 100644
 --- a/net/minecraft/world/entity/projectile/FishingHook.java
 +++ b/net/minecraft/world/entity/projectile/FishingHook.java
 @@ -271,6 +271,11 @@ public class FishingHook extends Projectile {
@@ -16907,7 +16907,7 @@ index 1713c5c9b66438ad77844e76b80385646f822ad1..021c574ad559a4098e5cb257c95e5f90
          HitResult hitResult = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
          this.preHitTargetOrDeflectSelf(hitResult); // CraftBukkit - projectile hit event
 diff --git a/net/minecraft/world/entity/projectile/Projectile.java b/net/minecraft/world/entity/projectile/Projectile.java
-index b4049cfb300be41e5b25af2a0abd8fdd0581ab1b..bc22bb951de91c750eb65a432a25dadffb9d8360 100644
+index c78bf7fecfb76463d636f662be4c72db1435c399..248cb726e73acb0ae68b3d5511afc79d574f7df6 100644
 --- a/net/minecraft/world/entity/projectile/Projectile.java
 +++ b/net/minecraft/world/entity/projectile/Projectile.java
 @@ -86,8 +86,19 @@ public abstract class Projectile extends Entity implements TraceableEntity {
@@ -16957,7 +16957,7 @@ index 4e8a744f826ce1ec3d2c14545c59e6521ec570ca..38590fad899cc6c92e43b5e0d981f58d
          this.applyGravity();
          this.applyInertia();
 diff --git a/net/minecraft/world/entity/projectile/arrow/AbstractArrow.java b/net/minecraft/world/entity/projectile/arrow/AbstractArrow.java
-index 36182336f0dff636cfd357da13cfe4512d83a433..1c3130e5587aab032796d78e5c10b5bdae8ab4f9 100644
+index f7d6a3237e414ccf90d0a12a2d5f30aa9ef55151..5ead0fa93b5afc4ba281b6a32a676549dd7ec98b 100644
 --- a/net/minecraft/world/entity/projectile/arrow/AbstractArrow.java
 +++ b/net/minecraft/world/entity/projectile/arrow/AbstractArrow.java
 @@ -181,6 +181,11 @@ public abstract class AbstractArrow extends Projectile {
