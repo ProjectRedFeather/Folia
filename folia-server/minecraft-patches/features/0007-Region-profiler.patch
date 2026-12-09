@@ -437,10 +437,10 @@ index addb8c21cbdc71293f84ffcf7baf61f7d1af9409..68a9fda32c09c067c0bdb3436be5a338
  
      private static final ThreadLocal<List<ChunkProgressionTask>> CURRENT_TICKET_UPDATE_SCHEDULING = new ThreadLocal<>();
 diff --git a/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/NewChunkHolder.java b/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/NewChunkHolder.java
-index 5a8436e75ff778a050da16e062cd3859213e1e5d..0fa2babf1d726285f7dfa7e5750cc5762fbd0fb4 100644
+index fa4ff101b9cd9414b6095f9b047b7c66d9c0bee7..e45d5db8f7c4a5ca2340b60cdef5e6b20afa09d2 100644
 --- a/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/NewChunkHolder.java
 +++ b/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/NewChunkHolder.java
-@@ -1652,6 +1652,8 @@ public final class NewChunkHolder {
+@@ -1657,6 +1657,8 @@ public final class NewChunkHolder {
  
      public SaveStat save(final boolean shutdown) {
          TickThread.ensureTickThread(this.world, this.chunkX, this.chunkZ, "Cannot save data off-main");
@@ -449,7 +449,7 @@ index 5a8436e75ff778a050da16e062cd3859213e1e5d..0fa2babf1d726285f7dfa7e5750cc576
  
          ChunkAccess chunk = this.getCurrentChunk();
          PoiChunk poi = this.getPoiChunk();
-@@ -1707,6 +1709,7 @@ public final class NewChunkHolder {
+@@ -1712,6 +1714,7 @@ public final class NewChunkHolder {
                          canSavePOI | executedUnloadTasks[MoonriseRegionFileIO.RegionFileType.POI_DATA.ordinal()]
                  )
                  : null;
@@ -946,7 +946,7 @@ index 34ab70c2806800b50bd6f54260c74a9e5a8fdca5..ed9acda2cb42672d9e183dc88c2ad2d7
          //this.playerList.tick(); // Folia - region threading
          profiler.popPush("debugSubscribers");
 diff --git a/net/minecraft/server/level/ChunkMap.java b/net/minecraft/server/level/ChunkMap.java
-index a908582358c02835250556ddf7aef7b984a378c5..8f420d0dd214da217e50401a142d4a11bd19b8cd 100644
+index 334143ac683d06184330bde5cd1a27722973f856..cd1de8f498ba806b2f0a8fda09e12e7a8f45db04 100644
 --- a/net/minecraft/server/level/ChunkMap.java
 +++ b/net/minecraft/server/level/ChunkMap.java
 @@ -387,12 +387,17 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
@@ -988,15 +988,15 @@ index a908582358c02835250556ddf7aef7b984a378c5..8f420d0dd214da217e50401a142d4a11
                  final Entity entity = trackerEntitiesRaw[i];
                  final ChunkMap.TrackedEntity tracker = ((ca.spottedleaf.moonrise.patches.entity_tracker.EntityTrackerEntity)entity).moonrise$getTrackedEntity();
                  if (tracker == null) {
-@@ -1076,6 +1086,8 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
+@@ -1072,6 +1082,8 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
          } finally {
              worldData.iteratingTrackerEntities = false; // Folia - region threading
          }
 +        profiler.addCounter(ca.spottedleaf.leafprofiler.LProfilerRegistry.TRACKED_ENTITY_COUNTS, (long)totalEntities); // Folia - profiler
 +        } finally { profiler.stopTimer(ca.spottedleaf.leafprofiler.LProfilerRegistry.ENTITY_TRACKER_TICK); } // Folia - profiler
      }
-     // Paper end - optimise entity tracker
  
+     private void newSendEntityChanges() {
 diff --git a/net/minecraft/server/level/ServerChunkCache.java b/net/minecraft/server/level/ServerChunkCache.java
 index 8fc043ed373ec2eced7bdfe4160bc1ab30efe003..9a45044e5d66891cb736dfad27b8da0b739b9ea2 100644
 --- a/net/minecraft/server/level/ServerChunkCache.java

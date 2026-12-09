@@ -5,10 +5,10 @@ Subject: [PATCH] Region Threading Base
 
 
 diff --git a/ca/spottedleaf/moonrise/common/misc/NearbyPlayers.java b/ca/spottedleaf/moonrise/common/misc/NearbyPlayers.java
-index fff7a796a61542213bdaa417d44e25cd05f7e774..69770538f68fb2aa3abc181993ac8ff1c8d78ecd 100644
+index 68b8f9130c621ae1bd08e143c80d9122bf6967ad..e5d31dd1cad9cac7304f2e306282bedf98b95f1b 100644
 --- a/ca/spottedleaf/moonrise/common/misc/NearbyPlayers.java
 +++ b/ca/spottedleaf/moonrise/common/misc/NearbyPlayers.java
-@@ -244,7 +244,7 @@ public final class NearbyPlayers {
+@@ -245,7 +245,7 @@ public final class NearbyPlayers {
                  created.addPlayer(parameter, type);
                  type.addTo(parameter, NearbyPlayers.this.world, chunkX, chunkZ);
  
@@ -17,7 +17,7 @@ index fff7a796a61542213bdaa417d44e25cd05f7e774..69770538f68fb2aa3abc181993ac8ff1
              }
          }
  
-@@ -263,10 +263,7 @@ public final class NearbyPlayers {
+@@ -264,10 +264,7 @@ public final class NearbyPlayers {
  
              if (chunk.isEmpty()) {
                  NearbyPlayers.this.byChunk.remove(chunkKey);
@@ -255,7 +255,7 @@ index 706f529a7d1064aad128b1ee8c82f6319daa8d01..aa53138b3670a8337b639472a6ab5ce4
      }
  }
 diff --git a/ca/spottedleaf/moonrise/patches/chunk_system/player/RegionizedPlayerChunkLoader.java b/ca/spottedleaf/moonrise/patches/chunk_system/player/RegionizedPlayerChunkLoader.java
-index c580c4b3e4b8aeedc01a413f15104f42513c0181..c468f8310749c6605050ec721379972acb6a1c37 100644
+index 213f0627885828f717431c5e8fb54c23e45d32ba..f309e722aef723fb1a88a0d8d6ebda0b19abdc16 100644
 --- a/ca/spottedleaf/moonrise/patches/chunk_system/player/RegionizedPlayerChunkLoader.java
 +++ b/ca/spottedleaf/moonrise/patches/chunk_system/player/RegionizedPlayerChunkLoader.java
 @@ -218,7 +218,7 @@ public final class RegionizedPlayerChunkLoader {
@@ -830,10 +830,10 @@ index 6c38cd3f36a6fd4d4abcc8dcb5af4a2d718c99d4..aa70dc952000d1a6cbeb2217db51b5ea
      public boolean halt(final boolean sync, final long maxWaitNS) {
          this.parallelGenExecutor.halt();
 diff --git a/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/NewChunkHolder.java b/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/NewChunkHolder.java
-index 1dc745d058d605dde0d10dea82c31b3303d670be..5a8436e75ff778a050da16e062cd3859213e1e5d 100644
+index fbd881c0c96c940223614c7e07847555ab7b63f7..fa4ff101b9cd9414b6095f9b047b7c66d9c0bee7 100644
 --- a/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/NewChunkHolder.java
 +++ b/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/NewChunkHolder.java
-@@ -1356,7 +1356,7 @@ public final class NewChunkHolder {
+@@ -1361,7 +1361,7 @@ public final class NewChunkHolder {
          }
  
          // must be scheduled to main, we do not trust the callback to not do anything stupid
@@ -842,7 +842,7 @@ index 1dc745d058d605dde0d10dea82c31b3303d670be..5a8436e75ff778a050da16e062cd3859
              for (final Consumer<ChunkAccess> consumer : consumers) {
                  try {
                      consumer.accept(chunk);
-@@ -1384,7 +1384,7 @@ public final class NewChunkHolder {
+@@ -1389,7 +1389,7 @@ public final class NewChunkHolder {
          }
  
          // must be scheduled to main, we do not trust the callback to not do anything stupid
@@ -10538,7 +10538,7 @@ index cf8c0249b89147d49f887b0659ec2229b66fe1c4..7c020a99c58bfdbe8174705c48e483ca
          super.stopServer();
          //Util.shutdownExecutors(); // Paper - Improved watchdog support; moved into super
 diff --git a/net/minecraft/server/level/ChunkMap.java b/net/minecraft/server/level/ChunkMap.java
-index eb80bee1b52dfbfd58b118225595a014e7664079..a908582358c02835250556ddf7aef7b984a378c5 100644
+index b984a98e9dec69cd7e80fdab67cc211e6b2c8e21..334143ac683d06184330bde5cd1a27722973f856 100644
 --- a/net/minecraft/server/level/ChunkMap.java
 +++ b/net/minecraft/server/level/ChunkMap.java
 @@ -133,8 +133,8 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
@@ -10762,15 +10762,30 @@ index eb80bee1b52dfbfd58b118225595a014e7664079..a908582358c02835250556ddf7aef7b9
              final Entity[] trackerEntitiesRaw = trackerEntities.getRawDataUnchecked();
              for (int i = 0, len = trackerEntities.size(); i < len; ++i) {
                  final Entity entity = trackerEntitiesRaw[i];
-@@ -1064,14 +1067,14 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
+@@ -1064,17 +1067,18 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
                  if (tracker == null) {
                      continue;
                  }
 -                ((ca.spottedleaf.moonrise.patches.entity_tracker.EntityTrackerTrackedEntity)tracker).moonrise$tick(((ca.spottedleaf.moonrise.patches.chunk_system.entity.ChunkSystemEntity)entity).moonrise$getChunkData().nearbyPlayers);
 +                ((ca.spottedleaf.moonrise.patches.entity_tracker.EntityTrackerTrackedEntity)tracker).moonrise$tick(nearbyPlayers.getChunk(entity.chunkPosition())); // Folia - region threading
-                 if (((ca.spottedleaf.moonrise.patches.entity_tracker.EntityTrackerTrackedEntity)tracker).moonrise$hasPlayers()
-                     || ((ca.spottedleaf.moonrise.patches.chunk_system.entity.ChunkSystemEntity)entity).moonrise$getChunkStatus().isOrAfter(FullChunkStatus.ENTITY_TICKING)) {
-                     tracker.serverEntity.sendChanges();
+             }
+         } finally {
+-            this.iteratingTrackerEntities = false;
++            worldData.iteratingTrackerEntities = false; // Folia - region threading
+         }
+     }
+ 
+     private void newSendEntityChanges() {
+-        this.iteratingTrackerEntities = true;
++        final io.papermc.paper.threadedregions.RegionizedWorldData worldData = this.level.getCurrentWorldData(); // Folia - region threading
++        worldData.iteratingTrackerEntities = true; // Folia - region threading
+         try {
+-            final ca.spottedleaf.moonrise.common.list.ReferenceList<net.minecraft.world.entity.Entity> trackerEntities = this.trackerEntities;
++            final ca.spottedleaf.moonrise.common.list.ReferenceList<net.minecraft.world.entity.Entity> trackerEntities = worldData.trackerEntities; // Folia - region threading
+             final Entity[] trackerEntitiesRaw = trackerEntities.getRawDataUnchecked();
+             for (int i = 0, len = trackerEntities.size(); i < len; ++i) {
+                 final Entity entity = trackerEntitiesRaw[i];
+@@ -1088,7 +1092,7 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
                  }
              }
          } finally {
@@ -10779,7 +10794,7 @@ index eb80bee1b52dfbfd58b118225595a014e7664079..a908582358c02835250556ddf7aef7b9
          }
      }
      // Paper end - optimise entity tracker
-@@ -1085,39 +1088,23 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
+@@ -1102,29 +1106,7 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
          // Paper end - optimise entity tracker
          // Paper - rewrite chunk system
  
@@ -10810,6 +10825,10 @@ index eb80bee1b52dfbfd58b118225595a014e7664079..a908582358c02835250556ddf7aef7b9
      }
  
      protected void sendEntityChanges() {
+@@ -1134,13 +1116,19 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
+             return;
+         }
+         // Paper end - optimise entity tracker
 -        for (ChunkMap.TrackedEntity trackedEntity : this.entityMap.values()) {
 +        // Folia start - region threading
 +        for (Entity possible : this.level.getCurrentWorldData().trackerEntities) {
@@ -10828,7 +10847,7 @@ index eb80bee1b52dfbfd58b118225595a014e7664079..a908582358c02835250556ddf7aef7b9
          if (trackedEntity != null) {
              trackedEntity.sendToTrackingPlayers(packet);
          }
-@@ -1126,30 +1113,26 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
+@@ -1149,30 +1137,26 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
      public void sendToTrackingPlayersFiltered(
          final Entity entity, final Packet<? super ClientGamePacketListener> packet, final Predicate<ServerPlayer> targetPredicate
      ) {
@@ -10863,7 +10882,7 @@ index eb80bee1b52dfbfd58b118225595a014e7664079..a908582358c02835250556ddf7aef7b9
      }
  
      public void resendBiomesForChunks(final List<ChunkAccess> chunks) {
-@@ -1394,8 +1377,13 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
+@@ -1417,8 +1401,13 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
                      && this.entity.broadcastToPlayer(player)
                      && ChunkMap.this.isChunkTracked(player, this.entity.chunkPosition().x(), this.entity.chunkPosition().z());
                  // Paper end - Configurable entity tracking range by Y
@@ -16593,10 +16612,10 @@ index a281f4fd7cc0c3710f9a1b5faf4fc3fd2faa539b..627839e825d93012103ae1a920944308
                  BlockPos pos = this.blockPosition();
                  boolean isConcrete = this.blockState.getBlock() instanceof ConcretePowderBlock;
 diff --git a/net/minecraft/world/entity/item/ItemEntity.java b/net/minecraft/world/entity/item/ItemEntity.java
-index 3c0993eab7c0de0ab537c2715d95fc225d1f17df..5cdc0fde8aa18f6337c48b70430f40ee956d312a 100644
+index 0bada2b92200141e5a01e738400e0a82af3ea4a3..934a1e19505608fcc3602ce5ecdb75c48beaada8 100644
 --- a/net/minecraft/world/entity/item/ItemEntity.java
 +++ b/net/minecraft/world/entity/item/ItemEntity.java
-@@ -499,9 +499,20 @@ public class ItemEntity extends Entity implements TraceableEntity {
+@@ -500,9 +500,20 @@ public class ItemEntity extends Entity implements TraceableEntity {
          return false;
      }
  
@@ -17438,7 +17457,7 @@ index 445c5cafad71028171c1f261939661775dd7f2bd..f237d44dc6c0e794a274669ffa9ebc06
      // Paper end
  
 diff --git a/net/minecraft/world/inventory/AbstractContainerMenu.java b/net/minecraft/world/inventory/AbstractContainerMenu.java
-index 08a4311adcba2b66f47e1e613fd73ff1312d5d97..9ab302f007e7a18ebdfdeb3991d1fd5c4af392ac 100644
+index 2393c85475c82b18bf8a5a03bb79a1f45046bc9c..6c7468eaa9a75d5a7142642133a1fd5266b08cac 100644
 --- a/net/minecraft/world/inventory/AbstractContainerMenu.java
 +++ b/net/minecraft/world/inventory/AbstractContainerMenu.java
 @@ -725,7 +725,7 @@ public abstract class AbstractContainerMenu {
