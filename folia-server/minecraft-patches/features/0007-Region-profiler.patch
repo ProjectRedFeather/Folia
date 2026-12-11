@@ -848,7 +848,7 @@ index 2ca0afce68fb7a41f6af0d4f7fd10a9cdbadce17..db9a4984f09e78db42bf73d6c8610f7d
                      if (e instanceof ReportedException re && re.getCause() instanceof OutOfMemoryError) {
                          throw PacketUtils.makeReportedException(e, (Packet<? extends T>)this.packet, this.listener);
 diff --git a/net/minecraft/server/MinecraftServer.java b/net/minecraft/server/MinecraftServer.java
-index 34ab70c2806800b50bd6f54260c74a9e5a8fdca5..ed9acda2cb42672d9e183dc88c2ad2d7c6991128 100644
+index 6d43d67369dd90cad0ccc9cdde027d3fcdf18bf1..c42288fe2066778a6a321dff0620e01abb3b16a4 100644
 --- a/net/minecraft/server/MinecraftServer.java
 +++ b/net/minecraft/server/MinecraftServer.java
 @@ -1639,6 +1639,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
@@ -1259,7 +1259,7 @@ index 3c35de4742356c7df2908c3d377222524205e5bb..4f3c7f1cc3a2d67d3fa7770acebdf3f9
      }
  
 diff --git a/net/minecraft/server/players/PlayerList.java b/net/minecraft/server/players/PlayerList.java
-index 9e54ea0e2588cf8e22b8e2d589f530c04c0754d7..6f2ee7dfe35a3446856508cb9864af05a1406d72 100644
+index 5e1d1b7f09bb3e36be12b903cbcfd0024a8abd5a..65e5ddebf09fac0d37f8d23b3ce29feabf5f6c24 100644
 --- a/net/minecraft/server/players/PlayerList.java
 +++ b/net/minecraft/server/players/PlayerList.java
 @@ -1037,6 +1037,7 @@ public abstract class PlayerList {

@@ -7955,7 +7955,7 @@ index cd7cf1af6be62c6f15bd404722b0ea9b3b203f5d..0c8cc39fb900406356636b2ae78fd2e1
          }
      }
 diff --git a/net/minecraft/server/MinecraftServer.java b/net/minecraft/server/MinecraftServer.java
-index 3f517b8c8aececd3170e5a8a4c33aca746551488..34ab70c2806800b50bd6f54260c74a9e5a8fdca5 100644
+index db27068d4284a63ba7b2072e22e9fc15f45f8556..6d43d67369dd90cad0ccc9cdde027d3fcdf18bf1 100644
 --- a/net/minecraft/server/MinecraftServer.java
 +++ b/net/minecraft/server/MinecraftServer.java
 @@ -198,7 +198,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
@@ -8748,7 +8748,7 @@ index 3f517b8c8aececd3170e5a8a4c33aca746551488..34ab70c2806800b50bd6f54260c74a9e
          if (this.isStopped()) {
              throw new io.papermc.paper.util.ServerStopRejectedExecutionException("Server already shutting down"); // Paper - do not prematurely disconnect players on stop
          }
-@@ -2606,7 +2722,12 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -2601,7 +2717,12 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
      }
  
      public long getAverageTickTimeNanos() {
@@ -8762,7 +8762,7 @@ index 3f517b8c8aececd3170e5a8a4c33aca746551488..34ab70c2806800b50bd6f54260c74a9e
      }
  
      public long[] getTickTimesNanos() {
-@@ -2848,13 +2969,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -2843,13 +2964,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
      }
  
      public ProfileResults stopTimeProfiler() {
@@ -8777,7 +8777,7 @@ index 3f517b8c8aececd3170e5a8a4c33aca746551488..34ab70c2806800b50bd6f54260c74a9e
      }
  
      public int getMaxChainedNeighborUpdates() {
-@@ -3158,24 +3273,15 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -3153,24 +3268,15 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
  
      // Paper start - API to check if the server is sleeping
      public boolean isTickPaused() {
@@ -10477,10 +10477,10 @@ index 9cc0c8728bcc07cc2bbdc7aa69b653fce6fa6443..673a399410397baf89a76703f7c7c485
  
      private static String formatTicksToSeconds(final long ticks) {
 diff --git a/net/minecraft/server/dedicated/DedicatedServer.java b/net/minecraft/server/dedicated/DedicatedServer.java
-index cf8c0249b89147d49f887b0659ec2229b66fe1c4..7c020a99c58bfdbe8174705c48e483caff853efb 100644
+index c5718a87ea53be98b2cae5e2d77d96067f277311..bb42c7bc9d8e7a0e09c1ab8a78af76104e5d3974 100644
 --- a/net/minecraft/server/dedicated/DedicatedServer.java
 +++ b/net/minecraft/server/dedicated/DedicatedServer.java
-@@ -401,8 +401,11 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface
+@@ -404,8 +404,11 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface
      }
  
      @Override
@@ -10494,7 +10494,7 @@ index cf8c0249b89147d49f887b0659ec2229b66fe1c4..7c020a99c58bfdbe8174705c48e483ca
          if (this.jsonRpcServer != null) {
              this.jsonRpcServer.tick();
          }
-@@ -528,7 +531,7 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface
+@@ -531,7 +534,7 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface
      @Override
      protected void tickConnection() {
          super.tickConnection();
@@ -10503,7 +10503,7 @@ index cf8c0249b89147d49f887b0659ec2229b66fe1c4..7c020a99c58bfdbe8174705c48e483ca
      }
  
      private static final java.util.concurrent.atomic.AtomicInteger ASYNC_DEBUG_CHUNKS_COUNT = new java.util.concurrent.atomic.AtomicInteger(); // Paper - rewrite chunk system
-@@ -903,7 +906,7 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface
+@@ -906,7 +909,7 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface
          if (command.isBlank()) return ""; // Paper - Do not process empty rcon commands
  
          rconConsoleSource.prepareForCommand();
@@ -10512,7 +10512,7 @@ index cf8c0249b89147d49f887b0659ec2229b66fe1c4..7c020a99c58bfdbe8174705c48e483ca
              CommandSourceStack wrapper = rconConsoleSource.createCommandSourceStack();
              org.bukkit.event.server.RemoteServerCommandEvent event = new org.bukkit.event.server.RemoteServerCommandEvent(rconConsoleSource.getBukkitSender(wrapper), command);
              this.server.getPluginManager().callEvent(event);
-@@ -911,13 +914,22 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface
+@@ -914,13 +917,22 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface
                  return;
              }
              this.getCommands().performPrefixedCommand(wrapper, event.getCommand());
@@ -10534,9 +10534,9 @@ index cf8c0249b89147d49f887b0659ec2229b66fe1c4..7c020a99c58bfdbe8174705c48e483ca
      @Override
 -    protected void stopServer() {
 +    public void stopServer() { // Folia - region threading - public
+         if (this.paperConsole != null) this.paperConsole.stopping(); // Paper - Use pearl; erase the prompt before the shutdown log
          this.notificationManager().serverShuttingDown();
          super.stopServer();
-         //Util.shutdownExecutors(); // Paper - Improved watchdog support; moved into super
 diff --git a/net/minecraft/server/level/ChunkMap.java b/net/minecraft/server/level/ChunkMap.java
 index b984a98e9dec69cd7e80fdab67cc211e6b2c8e21..334143ac683d06184330bde5cd1a27722973f856 100644
 --- a/net/minecraft/server/level/ChunkMap.java
@@ -12409,7 +12409,7 @@ index 063dc2cf6c81519168e73d5a9ec35b327ef2d67b..3c35de4742356c7df2908c3d37722252
  
      private static long currentLagCompensationTick() {
 diff --git a/net/minecraft/server/level/ServerPlayer.java b/net/minecraft/server/level/ServerPlayer.java
-index 1df6104787353d33f45f8c1596e3f91eb9678f71..2ca1e5100baa5b280d7f5412d9d2b0674a6f47ce 100644
+index 97bb6d818480430e122366cfcb7e11f8339579d5..6ddbe132792d8381a03f217251e309e26183c9b3 100644
 --- a/net/minecraft/server/level/ServerPlayer.java
 +++ b/net/minecraft/server/level/ServerPlayer.java
 @@ -216,7 +216,7 @@ import org.slf4j.Logger;
@@ -12636,7 +12636,7 @@ index 1df6104787353d33f45f8c1596e3f91eb9678f71..2ca1e5100baa5b280d7f5412d9d2b067
              } else {
                  this.setCamera(this);
              }
-@@ -953,9 +1117,7 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
+@@ -948,9 +1112,7 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
                  this.oldLevel = this.experienceLevel;
              }
  
@@ -12647,7 +12647,7 @@ index 1df6104787353d33f45f8c1596e3f91eb9678f71..2ca1e5100baa5b280d7f5412d9d2b067
              // CraftBukkit end
          } catch (Throwable t) {
              CrashReport report = CrashReport.forThrowable(t, "Ticking player");
-@@ -1582,8 +1744,326 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
+@@ -1583,8 +1745,326 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
          }
      }
  
@@ -12974,7 +12974,7 @@ index 1df6104787353d33f45f8c1596e3f91eb9678f71..2ca1e5100baa5b280d7f5412d9d2b067
          if (this.isSleeping()) return null; // CraftBukkit - SPIGOT-3154
          if (this.isRemoved()) {
              return null;
-@@ -2657,7 +3137,30 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
+@@ -2658,7 +3138,30 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
          return this.camera == null ? this : this.camera;
      }
  
@@ -13005,7 +13005,7 @@ index 1df6104787353d33f45f8c1596e3f91eb9678f71..2ca1e5100baa5b280d7f5412d9d2b067
          Entity oldCamera = this.getCamera();
          this.camera = newCamera == null ? this : newCamera;
          if (oldCamera != this.camera) {
-@@ -2676,16 +3179,19 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
+@@ -2677,16 +3180,19 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
                  }
              }
              // Paper end - Add PlayerStartSpectatingEntityEvent and PlayerStopSpectatingEntity
@@ -13032,7 +13032,7 @@ index 1df6104787353d33f45f8c1596e3f91eb9678f71..2ca1e5100baa5b280d7f5412d9d2b067
          }
      }
  
-@@ -2811,7 +3317,6 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
+@@ -2812,7 +3318,6 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
                  this.awardStat(Stats.DROP);
              }
          }
@@ -13040,7 +13040,7 @@ index 1df6104787353d33f45f8c1596e3f91eb9678f71..2ca1e5100baa5b280d7f5412d9d2b067
          return entity;
      }
  
-@@ -3019,11 +3524,11 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
+@@ -3020,11 +3525,11 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
      }
  
      public void registerEnderPearl(final ThrownEnderpearl enderPearl) {
@@ -13054,7 +13054,7 @@ index 1df6104787353d33f45f8c1596e3f91eb9678f71..2ca1e5100baa5b280d7f5412d9d2b067
      }
  
      public Set<ThrownEnderpearl> getEnderPearls() {
-@@ -3225,7 +3730,7 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
+@@ -3226,7 +3731,7 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
          this.experienceLevel = this.newLevel;
          this.totalExperience = this.newTotalExp;
          this.experienceProgress = 0;
@@ -13332,7 +13332,7 @@ index 4334279a9323c544b245eddca4e50507d937a212..e64e1f9d73284ac621c556642c3af76f
              }
              // Spigot end
 diff --git a/net/minecraft/server/network/ServerGamePacketListenerImpl.java b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
-index d841d087e2a67aded13ae5d4f22abea9586bc2c1..a6fd088a623ed3821b8a6920c445e560b15ce0ce 100644
+index 5f7d461856245e54a69b4155dbac885ab51fe745..6e99b57d6d08b7a5a2137f2f394a3f7d7af98c4e 100644
 --- a/net/minecraft/server/network/ServerGamePacketListenerImpl.java
 +++ b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
 @@ -307,10 +307,10 @@ public class ServerGamePacketListenerImpl
@@ -13954,7 +13954,7 @@ index e47df01ef5e148a2047463acd760c1d001c7109c..14120914c37fbddbd64c5afca6a5aecf
              parsedDate = defaultValue;
          }
 diff --git a/net/minecraft/server/players/PlayerList.java b/net/minecraft/server/players/PlayerList.java
-index 385a99b17c110e97a1d2755e520133e923fea9fd..8c3721cd422d4896a1b62595b8b1ec67320bbe77 100644
+index 8a6e3dee078ec943ec191ef6b0a4ceaafc3a24e9..38cebee4db97f01820c153c1af30672953a83c57 100644
 --- a/net/minecraft/server/players/PlayerList.java
 +++ b/net/minecraft/server/players/PlayerList.java
 @@ -113,10 +113,10 @@ public abstract class PlayerList {
@@ -16839,10 +16839,10 @@ index 85e7215cd8b245c82d7135934b53e87056c5db0c..e56367d846ebf129269ca6174748d819
              return true;
          }
 diff --git a/net/minecraft/world/entity/player/Player.java b/net/minecraft/world/entity/player/Player.java
-index 00075e6e2efaebfb92c3a734c460bdc26af72aad..063110b8ba8c321e3601bb24459b9dc9564c17c8 100644
+index 77cd6e5267dd6dbb355051f0368237c70868583e..9176fa83c803a4ebbf7e3d6f553a97e12f84fe0e 100644
 --- a/net/minecraft/world/entity/player/Player.java
 +++ b/net/minecraft/world/entity/player/Player.java
-@@ -1446,6 +1446,14 @@ public abstract class Player extends Avatar implements ContainerUser {
+@@ -1455,6 +1455,14 @@ public abstract class Player extends Avatar implements ContainerUser {
          return this.isLocalPlayer();
      }
  
@@ -17457,10 +17457,10 @@ index 445c5cafad71028171c1f261939661775dd7f2bd..f237d44dc6c0e794a274669ffa9ebc06
      // Paper end
  
 diff --git a/net/minecraft/world/inventory/AbstractContainerMenu.java b/net/minecraft/world/inventory/AbstractContainerMenu.java
-index 2393c85475c82b18bf8a5a03bb79a1f45046bc9c..6c7468eaa9a75d5a7142642133a1fd5266b08cac 100644
+index 29170f3fcb0cf02059729fa2738e82bbb45dbdd8..be8d321ceee62faa73f6df59a3e03540fcde3026 100644
 --- a/net/minecraft/world/inventory/AbstractContainerMenu.java
 +++ b/net/minecraft/world/inventory/AbstractContainerMenu.java
-@@ -725,7 +725,7 @@ public abstract class AbstractContainerMenu {
+@@ -726,7 +726,7 @@ public abstract class AbstractContainerMenu {
  
      private static void dropOrPlaceInInventory(final Player player, final ItemStack carried) {
          if (player instanceof ServerPlayer serverPlayer) {
@@ -18219,7 +18219,7 @@ index 33633872caf02e0f69451c3f9a7e87bbab6f74ec..589144257d57d5e57afdd3214203fce7
              }
  
 diff --git a/net/minecraft/world/level/ServerExplosion.java b/net/minecraft/world/level/ServerExplosion.java
-index 10ea751cc97187a5b4fd96cb806f924bce054c97..ee3a8d638823a6bfe17173bebba33b3cc580a6ad 100644
+index d3658417032d24d59f782ba97c8893e885ad7073..00ed7f39777697b8f4b9a8f8fec644d91e6bd523 100644
 --- a/net/minecraft/world/level/ServerExplosion.java
 +++ b/net/minecraft/world/level/ServerExplosion.java
 @@ -738,17 +738,18 @@ public class ServerExplosion implements Explosion {
@@ -20000,10 +20000,10 @@ index 6b3ce2ded53a7ea46cf7f0cb49043a022f6d9ee7..3a6e7e7906cdfae1b29d9c6f5c1c976a
          return id;
      }
 diff --git a/net/minecraft/world/level/saveddata/maps/MapItemSavedData.java b/net/minecraft/world/level/saveddata/maps/MapItemSavedData.java
-index ee319bb8caff9801b9055269dac3cbec24bccd79..342a17ecb21d137526cc439d53b731672fc67c39 100644
+index c826bac8fe147492dd7536d84bfb6694921a5281..7fc029a3df3c4d8c4cddc8e745e5d3dc48e19b3c 100644
 --- a/net/minecraft/world/level/saveddata/maps/MapItemSavedData.java
 +++ b/net/minecraft/world/level/saveddata/maps/MapItemSavedData.java
-@@ -179,7 +179,7 @@ public class MapItemSavedData extends SavedData {
+@@ -184,7 +184,7 @@ public class MapItemSavedData extends SavedData {
          return new MapItemSavedData(0, 0, scale, false, false, isLocked, dimension);
      }
  
@@ -20012,7 +20012,7 @@ index ee319bb8caff9801b9055269dac3cbec24bccd79..342a17ecb21d137526cc439d53b73167
          MapItemSavedData result = new MapItemSavedData(
              this.centerX, this.centerZ, this.scale, this.trackingPosition, this.unlimitedTracking, true, this.dimension
          );
-@@ -202,7 +202,7 @@ public class MapItemSavedData extends SavedData {
+@@ -207,7 +207,7 @@ public class MapItemSavedData extends SavedData {
          return result;
      }
  
@@ -20021,7 +20021,7 @@ index ee319bb8caff9801b9055269dac3cbec24bccd79..342a17ecb21d137526cc439d53b73167
          return createFresh(this.centerX, this.centerZ, (byte)Math.clamp(this.scale + 1, 0, 4), this.trackingPosition, this.unlimitedTracking, this.dimension);
      }
  
-@@ -212,7 +212,8 @@ public class MapItemSavedData extends SavedData {
+@@ -217,7 +217,8 @@ public class MapItemSavedData extends SavedData {
      }
  
      // Paper start - Rework map holder tracking - frames use tickFrame; only update the ticking player, the map is in their inventory since it is ticked from there
@@ -20031,7 +20031,7 @@ index ee319bb8caff9801b9055269dac3cbec24bccd79..342a17ecb21d137526cc439d53b73167
          final MapItemSavedData.HoldingPlayer holdingPlayer = this.getOrCreateHolder(tickingPlayer);
          if (!holdingPlayer.inInventory) {
              holdingPlayer.inInventory = true;
-@@ -238,7 +239,8 @@ public class MapItemSavedData extends SavedData {
+@@ -261,7 +262,8 @@ public class MapItemSavedData extends SavedData {
      }
  
      // Frame logic split from tickCarriedBy, runs once per frame instead of once per viewer
@@ -20041,7 +20041,7 @@ index ee319bb8caff9801b9055269dac3cbec24bccd79..342a17ecb21d137526cc439d53b73167
          final Level level = placedInFrame.level();
          if (this.trackingPosition) {
          // Paper end - Rework map holder tracking
-@@ -316,7 +318,8 @@ public class MapItemSavedData extends SavedData {
+@@ -340,7 +342,8 @@ public class MapItemSavedData extends SavedData {
  
      // Called for each of the player's inventoryMaps after their inventory and equipment were ticked:
      // the map has left their inventory if it was not ticked since the last check. Returns whether it is still in their inventory.
@@ -20051,7 +20051,7 @@ index ee319bb8caff9801b9055269dac3cbec24bccd79..342a17ecb21d137526cc439d53b73167
          final MapItemSavedData.HoldingPlayer holdingPlayer = this.carriedByPlayers.get(player);
          if (holdingPlayer == null || !holdingPlayer.inInventory) {
              return false;
-@@ -329,11 +332,13 @@ public class MapItemSavedData extends SavedData {
+@@ -353,11 +356,13 @@ public class MapItemSavedData extends SavedData {
          return false;
      }
  
@@ -20067,7 +20067,7 @@ index ee319bb8caff9801b9055269dac3cbec24bccd79..342a17ecb21d137526cc439d53b73167
          final MapItemSavedData.HoldingPlayer holdingPlayer = this.carriedByPlayers.get(player);
          if (holdingPlayer != null && holdingPlayer.viewedFrames.remove(frameId)) {
              this.removeHolderIfUnused(holdingPlayer);
-@@ -341,7 +346,8 @@ public class MapItemSavedData extends SavedData {
+@@ -365,7 +370,8 @@ public class MapItemSavedData extends SavedData {
      }
  
      // Called when the player is removed from the world
@@ -20077,7 +20077,7 @@ index ee319bb8caff9801b9055269dac3cbec24bccd79..342a17ecb21d137526cc439d53b73167
          final MapItemSavedData.HoldingPlayer holdingPlayer = this.carriedByPlayers.remove(player);
          player.subscribedMaps.remove(this);
          player.inventoryMaps.remove(this);
-@@ -354,7 +360,7 @@ public class MapItemSavedData extends SavedData {
+@@ -378,7 +384,7 @@ public class MapItemSavedData extends SavedData {
      }
  
      // Players wearing map invisibility equipment are hidden from every viewer but themselves
@@ -20086,7 +20086,7 @@ index ee319bb8caff9801b9055269dac3cbec24bccd79..342a17ecb21d137526cc439d53b73167
          return !decorationKey.equals(viewerName) && this.hiddenPlayerMarkers.contains(decorationKey);
      }
      // Paper end - Rework map holder tracking
-@@ -491,7 +497,7 @@ public class MapItemSavedData extends SavedData {
+@@ -515,7 +521,7 @@ public class MapItemSavedData extends SavedData {
          }
      }
  
@@ -20095,7 +20095,7 @@ index ee319bb8caff9801b9055269dac3cbec24bccd79..342a17ecb21d137526cc439d53b73167
          MapItemSavedData.HoldingPlayer holdingPlayer = this.carriedByPlayers.get(player);
          return holdingPlayer == null ? null : holdingPlayer.nextUpdatePacket(id);
      }
-@@ -500,16 +506,17 @@ public class MapItemSavedData extends SavedData {
+@@ -524,16 +530,17 @@ public class MapItemSavedData extends SavedData {
      // Paper start - Fix unnecessary map data saves
          this.setColorsDirty(x, y, true);
      }
@@ -20116,7 +20116,7 @@ index ee319bb8caff9801b9055269dac3cbec24bccd79..342a17ecb21d137526cc439d53b73167
          this.carriedBy.forEach(MapItemSavedData.HoldingPlayer::markDecorationsDirty);
      }
  
-@@ -518,7 +525,7 @@ public class MapItemSavedData extends SavedData {
+@@ -542,7 +549,7 @@ public class MapItemSavedData extends SavedData {
          throw new UnsupportedOperationException("Holders are managed by inventory ticking and item frame tracking"); // Paper - Rework map holder tracking
      }
  
@@ -20125,7 +20125,7 @@ index ee319bb8caff9801b9055269dac3cbec24bccd79..342a17ecb21d137526cc439d53b73167
          double xPos = pos.getX() + 0.5;
          double zPos = pos.getZ() + 0.5;
          int scale = 1 << this.scale;
-@@ -526,7 +533,7 @@ public class MapItemSavedData extends SavedData {
+@@ -550,7 +557,7 @@ public class MapItemSavedData extends SavedData {
          double yd = (zPos - this.centerZ) / scale;
          int halfSize = 63;
          if (xd >= -63.0 && yd >= -63.0 && xd <= 63.0 && yd <= 63.0) {
@@ -20134,7 +20134,7 @@ index ee319bb8caff9801b9055269dac3cbec24bccd79..342a17ecb21d137526cc439d53b73167
              if (banner == null) {
                  return false;
              }
-@@ -548,7 +555,7 @@ public class MapItemSavedData extends SavedData {
+@@ -572,7 +579,7 @@ public class MapItemSavedData extends SavedData {
          return false;
      }
  
@@ -20143,7 +20143,7 @@ index ee319bb8caff9801b9055269dac3cbec24bccd79..342a17ecb21d137526cc439d53b73167
          Iterator<MapBanner> iterator = this.bannerMarkers.values().iterator();
  
          while (iterator.hasNext()) {
-@@ -568,13 +575,13 @@ public class MapItemSavedData extends SavedData {
+@@ -592,13 +599,13 @@ public class MapItemSavedData extends SavedData {
          return this.bannerMarkers.values();
      }
  
@@ -20159,7 +20159,7 @@ index ee319bb8caff9801b9055269dac3cbec24bccd79..342a17ecb21d137526cc439d53b73167
          byte oldColor = this.colors[x + y * 128];
          if (oldColor != newColor) {
              this.setColor(x, y, newColor);
-@@ -584,12 +591,12 @@ public class MapItemSavedData extends SavedData {
+@@ -608,12 +615,12 @@ public class MapItemSavedData extends SavedData {
          }
      }
  
@@ -20174,7 +20174,7 @@ index ee319bb8caff9801b9055269dac3cbec24bccd79..342a17ecb21d137526cc439d53b73167
          this.decorations.clear();
          this.trackedDecorationCount = 0;
  
-@@ -606,7 +613,7 @@ public class MapItemSavedData extends SavedData {
+@@ -630,7 +637,7 @@ public class MapItemSavedData extends SavedData {
          return this.decorations.values();
      }
  
@@ -20183,7 +20183,7 @@ index ee319bb8caff9801b9055269dac3cbec24bccd79..342a17ecb21d137526cc439d53b73167
          return this.trackedDecorationCount > limit;
      }
  
-@@ -767,11 +774,13 @@ public class MapItemSavedData extends SavedData {
+@@ -816,11 +823,13 @@ public class MapItemSavedData extends SavedData {
          }
  
          public void applyToMap(final MapItemSavedData map) {

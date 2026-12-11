@@ -7,7 +7,7 @@ This allows the player to be re-positioned before logging into
 the world without causing thread checks to trip on Folia.
 
 diff --git a/net/minecraft/server/level/ServerPlayer.java b/net/minecraft/server/level/ServerPlayer.java
-index 2ca1e5100baa5b280d7f5412d9d2b0674a6f47ce..0a2706420a5024aa1c5d26a418ebf88a611c0b48 100644
+index 6ddbe132792d8381a03f217251e309e26183c9b3..d4c8ba7635f296d22d38117456f5c72d451db31c 100644
 --- a/net/minecraft/server/level/ServerPlayer.java
 +++ b/net/minecraft/server/level/ServerPlayer.java
 @@ -782,8 +782,18 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
