@@ -424,10 +424,10 @@ index 43a790a85b8cae07fdb4491ac909f59b5ead6197..ef749d34b5d9bb2db1ddfe08f403de17
      }
  
 diff --git a/src/main/java/io/papermc/paper/configuration/GlobalConfiguration.java b/src/main/java/io/papermc/paper/configuration/GlobalConfiguration.java
-index 9ac126b51a739782c76b77676c2a64f417bf1860..15f369d6e5f19ba3ecd5d258fafc8884f0456e17 100644
+index c997a5c6c6a4c7e4025ca034b50c9cf06183b0de..b2ff8beac8488f6f06b2525711ca61d590e0b2f5 100644
 --- a/src/main/java/io/papermc/paper/configuration/GlobalConfiguration.java
 +++ b/src/main/java/io/papermc/paper/configuration/GlobalConfiguration.java
-@@ -789,4 +789,19 @@ public class GlobalConfiguration extends ConfigurationPart {
+@@ -838,4 +838,19 @@ public class GlobalConfiguration extends ConfigurationPart {
              });
          }
      }
@@ -448,13 +448,13 @@ index 9ac126b51a739782c76b77676c2a64f417bf1860..15f369d6e5f19ba3ecd5d258fafc8884
 +    // Folia end - threaded regions
  }
 diff --git a/src/main/java/io/papermc/paper/configuration/WorldConfiguration.java b/src/main/java/io/papermc/paper/configuration/WorldConfiguration.java
-index 2ddeb206e29f029f011349c42dfd25a7791c2eb6..e5d3c2b92f399513a5f2ff9d2622166763172950 100644
+index 7ccd99800c2655f0c235c663e0938524fde9c0d6..4097410dccd851bf37e47bf869431ba2a069470b 100644
 --- a/src/main/java/io/papermc/paper/configuration/WorldConfiguration.java
 +++ b/src/main/java/io/papermc/paper/configuration/WorldConfiguration.java
-@@ -1136,6 +1136,7 @@ public class WorldConfiguration extends ConfigurationPart {
+@@ -1185,6 +1185,7 @@ public class WorldConfiguration extends ConfigurationPart {
  
-         @PostProcess
-         private void postProcess() {
+         @SideEffect
+         private void apply() {
 +            this.preventMovingIntoUnloadedChunks = true; // Folia - region threading - force prevent moving into unloaded chunks
              FeatureHooks.setPlayerChunkUnloadDelay(this.delayChunkUnloadsBy.ticks());
          }
