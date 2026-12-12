@@ -424,7 +424,7 @@ index 43a790a85b8cae07fdb4491ac909f59b5ead6197..ef749d34b5d9bb2db1ddfe08f403de17
      }
  
 diff --git a/src/main/java/io/papermc/paper/configuration/GlobalConfiguration.java b/src/main/java/io/papermc/paper/configuration/GlobalConfiguration.java
-index c997a5c6c6a4c7e4025ca034b50c9cf06183b0de..b2ff8beac8488f6f06b2525711ca61d590e0b2f5 100644
+index c997a5c6c6a4c7e4025ca034b50c9cf06183b0de..929fa04778c6d7d49cbb50497b8eecea3b30e86f 100644
 --- a/src/main/java/io/papermc/paper/configuration/GlobalConfiguration.java
 +++ b/src/main/java/io/papermc/paper/configuration/GlobalConfiguration.java
 @@ -838,4 +838,19 @@ public class GlobalConfiguration extends ConfigurationPart {
@@ -440,8 +440,8 @@ index c997a5c6c6a4c7e4025ca034b50c9cf06183b0de..b2ff8beac8488f6f06b2525711ca61d5
 +        public int gridExponent = 4;
 +        public io.papermc.paper.threadedregions.TickRegionScheduler.SchedulerType scheduler = io.papermc.paper.threadedregions.TickRegionScheduler.SchedulerType.EDF;
 +
-+        @PostProcess
-+        public void postProcess() {
++        @SideEffect
++        private void apply() {
 +            io.papermc.paper.threadedregions.TickRegions.init(this);
 +        }
 +    }
