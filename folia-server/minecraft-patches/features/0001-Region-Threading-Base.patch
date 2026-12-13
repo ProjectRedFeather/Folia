@@ -17527,10 +17527,10 @@ index 69c79d9fdc4042054cbd9524563decf22907ccb5..86d214d0928477ae5f73ba626ae9090d
                      }
  
 diff --git a/net/minecraft/world/item/ItemStack.java b/net/minecraft/world/item/ItemStack.java
-index c25e68000fe65842bc7d837cb0aa13f70faaef7b..a7fdea16665f36a1f2e5fac12b4571214dad5b7d 100644
+index 5268b541026efa740ea123f708a91c157d923637..8d2e23fe199015c6475983216c26ee2fe0dcd554 100644
 --- a/net/minecraft/world/item/ItemStack.java
 +++ b/net/minecraft/world/item/ItemStack.java
-@@ -384,11 +384,12 @@ public final class ItemStack implements DataComponentHolder, ItemInstance {
+@@ -384,14 +384,15 @@ public final class ItemStack implements DataComponentHolder, ItemInstance {
              DataComponentPatch previousPatch = this.components.asPatch();
              int previousCount = this.getCount();
              ServerLevel level = (ServerLevel) context.getLevel();
@@ -17543,9 +17543,14 @@ index c25e68000fe65842bc7d837cb0aa13f70faaef7b..a7fdea16665f36a1f2e5fac12b457121
 +                worldData.captureBlockStates = true; // Folia - region threading
 +                worldData.captureTreeGeneration = isBonemeal; // Folia - region threading
              }
+-            List<net.minecraft.world.entity.item.ItemEntity> previousCapturedDrops = level.captureDrops; // Paper - Don't leak drops of reverted block changes
+-            level.captureDrops = new java.util.ArrayList<>(); // Paper - Don't leak drops of reverted block changes
++            List<net.minecraft.world.entity.item.ItemEntity> previousCapturedDrops = worldData.captureDrops; // Paper - Don't leak drops of reverted block changes // Folia - region threading
++            worldData.captureDrops = new java.util.ArrayList<>(); // Paper - Don't leak drops of reverted block changes // Folia - region threading
  
              List<org.bukkit.craftbukkit.block.CraftBlockState> capturedBlockStates;
-@@ -398,17 +399,17 @@ public final class ItemStack implements DataComponentHolder, ItemInstance {
+             List<net.minecraft.world.level.block.entity.BlockEntity> capturedBlockEntities;
+@@ -401,21 +402,21 @@ public final class ItemStack implements DataComponentHolder, ItemInstance {
              try {
                  result = usedItem.useOn(context);
              } finally {
@@ -17553,6 +17558,12 @@ index c25e68000fe65842bc7d837cb0aa13f70faaef7b..a7fdea16665f36a1f2e5fac12b457121
 -                level.captureTreeGeneration = false;
 +                worldData.captureBlockStates = false; // Folia - region threading
 +                worldData.captureTreeGeneration = false; // Folia - region threading
+                 // Paper start - Don't leak drops of reverted block changes
+-                capturedDrops = level.captureDrops;
+-                level.captureDrops = previousCapturedDrops;
++                capturedDrops = worldData.captureDrops; // Folia - region threading
++                worldData.captureDrops = previousCapturedDrops; // Folia - region threading
+                 // Paper end - Don't leak drops of reverted block changes
  
 -                capturedBlockStates = new java.util.ArrayList<>(level.capturedBlockStates.values());
 -                level.capturedBlockStates.clear();
