@@ -12409,7 +12409,7 @@ index 755f2e083a6af26e4bb8b6b6a0c320e7154e7320..ed4f6b9edf401f90965661db198b0348
  
      private static long currentLagCompensationTick() {
 diff --git a/net/minecraft/server/level/ServerPlayer.java b/net/minecraft/server/level/ServerPlayer.java
-index c3df9c6b600db33357f6c8da2fcdc56a34c9f7d3..cac9e2d09df5df874feb0e755263fb78d7764b2b 100644
+index 97bb6d818480430e122366cfcb7e11f8339579d5..6ddbe132792d8381a03f217251e309e26183c9b3 100644
 --- a/net/minecraft/server/level/ServerPlayer.java
 +++ b/net/minecraft/server/level/ServerPlayer.java
 @@ -216,7 +216,7 @@ import org.slf4j.Logger;
@@ -13247,7 +13247,7 @@ index dd221b50663c49967a4f902482f0f170e057bd17..fff1895a645ce0017432d7ae446d80e5
          }
  
 diff --git a/net/minecraft/server/network/ServerConfigurationPacketListenerImpl.java b/net/minecraft/server/network/ServerConfigurationPacketListenerImpl.java
-index af9063b10ddf8ab28c06c77d300ab055fc643dff..842deab9753378f9fc8b786270c970380a29f6b6 100644
+index 9c9666a6fb8aca2cdd1791c929104a3efefb564f..d8afc5f00a3db29bd21ec7c4a1018a5525af45d4 100644
 --- a/net/minecraft/server/network/ServerConfigurationPacketListenerImpl.java
 +++ b/net/minecraft/server/network/ServerConfigurationPacketListenerImpl.java
 @@ -53,6 +53,7 @@ public class ServerConfigurationPacketListenerImpl extends ServerCommonPacketLis
@@ -13258,7 +13258,7 @@ index af9063b10ddf8ab28c06c77d300ab055fc643dff..842deab9753378f9fc8b786270c97038
  
      public ServerConfigurationPacketListenerImpl(final MinecraftServer server, final Connection connection, final CommonListenerCookie cookie) {
          super(server, connection, cookie);
-@@ -207,13 +208,40 @@ public class ServerConfigurationPacketListenerImpl extends ServerCommonPacketLis
+@@ -206,13 +207,40 @@ public class ServerConfigurationPacketListenerImpl extends ServerCommonPacketLis
                  return;
              }
  
@@ -13332,7 +13332,7 @@ index 4334279a9323c544b245eddca4e50507d937a212..e64e1f9d73284ac621c556642c3af76f
              }
              // Spigot end
 diff --git a/net/minecraft/server/network/ServerGamePacketListenerImpl.java b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
-index 55b100b172f4860755197f3d3f0ebc5227c301fc..d10bf59dab9ed3be4a43dcd0f567668c6df44c81 100644
+index 5f7d461856245e54a69b4155dbac885ab51fe745..6e99b57d6d08b7a5a2137f2f394a3f7d7af98c4e 100644
 --- a/net/minecraft/server/network/ServerGamePacketListenerImpl.java
 +++ b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
 @@ -307,10 +307,10 @@ public class ServerGamePacketListenerImpl
@@ -13519,7 +13519,7 @@ index 55b100b172f4860755197f3d3f0ebc5227c301fc..d10bf59dab9ed3be4a43dcd0f567668c
                              return;
                          }
  
-@@ -2042,9 +2082,9 @@ public class ServerGamePacketListenerImpl
+@@ -2047,9 +2087,9 @@ public class ServerGamePacketListenerImpl
                      if (!this.player.isSpectator()) {
                          // limit how quickly items can be dropped
                          // If the ticks aren't the same then the count starts from 0 and we update the lastDropTick.
@@ -13531,7 +13531,7 @@ index 55b100b172f4860755197f3d3f0ebc5227c301fc..d10bf59dab9ed3be4a43dcd0f567668c
                          } else {
                              // Else we increment the drop count and check the amount.
                              this.dropCount++;
-@@ -2078,7 +2118,7 @@ public class ServerGamePacketListenerImpl
+@@ -2083,7 +2123,7 @@ public class ServerGamePacketListenerImpl
                  case ABORT_DESTROY_BLOCK:
                  case STOP_DESTROY_BLOCK:
                      // Paper start - Don't allow digging into unloaded chunks
@@ -13540,7 +13540,7 @@ index 55b100b172f4860755197f3d3f0ebc5227c301fc..d10bf59dab9ed3be4a43dcd0f567668c
                          this.player.connection.ackBlockChangesUpTo(packet.getSequence());
                          return;
                      }
-@@ -2172,7 +2212,7 @@ public class ServerGamePacketListenerImpl
+@@ -2177,7 +2217,7 @@ public class ServerGamePacketListenerImpl
                  }
                  // Paper end - improve distance check
                  BlockPos pos = blockHit.getBlockPos();
@@ -13549,7 +13549,7 @@ index 55b100b172f4860755197f3d3f0ebc5227c301fc..d10bf59dab9ed3be4a43dcd0f567668c
                      Vec3 distance = location.subtract(Vec3.atCenterOf(pos));
                      double limit = 1.0000001;
                      if (Math.abs(distance.x()) < 1.0000001 && Math.abs(distance.y()) < 1.0000001 && Math.abs(distance.z()) < 1.0000001) {
-@@ -2312,7 +2352,7 @@ public class ServerGamePacketListenerImpl
+@@ -2317,7 +2357,7 @@ public class ServerGamePacketListenerImpl
              for (ServerLevel level : this.server.getAllLevels()) {
                  Entity entity = packet.getEntity(level);
                  if (entity != null) {
@@ -13558,7 +13558,7 @@ index 55b100b172f4860755197f3d3f0ebc5227c301fc..d10bf59dab9ed3be4a43dcd0f567668c
                      return;
                  }
              }
-@@ -2341,6 +2381,8 @@ public class ServerGamePacketListenerImpl
+@@ -2346,6 +2386,8 @@ public class ServerGamePacketListenerImpl
          this.removePlayerFromWorld(null);
      }
  
@@ -13567,7 +13567,7 @@ index 55b100b172f4860755197f3d3f0ebc5227c301fc..d10bf59dab9ed3be4a43dcd0f567668c
      private void removePlayerFromWorld(final @Nullable DisconnectionDetails details) {
          // Paper end - Fix kick event leave message not being sent
          this.chatMessageChain.close();
-@@ -2365,6 +2407,8 @@ public class ServerGamePacketListenerImpl
+@@ -2370,6 +2412,8 @@ public class ServerGamePacketListenerImpl
              quitMessage = details.quitMessage().map(io.papermc.paper.adventure.PaperAdventure::asAdventure).orElse(null);
          }
          quitMessage = this.server.getPlayerList().remove(this.player, quitMessage); // Paper - pass in quitMessage to fix kick message not being used
@@ -13576,7 +13576,7 @@ index 55b100b172f4860755197f3d3f0ebc5227c301fc..d10bf59dab9ed3be4a43dcd0f567668c
          if ((quitMessage != null) && !quitMessage.equals(net.kyori.adventure.text.Component.empty())) {
              this.server.getPlayerList().broadcastSystemMessage(PaperAdventure.asVanilla(quitMessage), false);
              // Paper end - Adventure
-@@ -2603,7 +2647,7 @@ public class ServerGamePacketListenerImpl
+@@ -2608,7 +2652,7 @@ public class ServerGamePacketListenerImpl
              this.player.resetLastActionTime();
              // CraftBukkit start
              if (sync) {
@@ -13585,7 +13585,7 @@ index 55b100b172f4860755197f3d3f0ebc5227c301fc..d10bf59dab9ed3be4a43dcd0f567668c
              } else {
                  chatHandler.run();
              }
-@@ -2683,6 +2727,7 @@ public class ServerGamePacketListenerImpl
+@@ -2688,6 +2732,7 @@ public class ServerGamePacketListenerImpl
          if (rawMessage.isEmpty()) {
              LOGGER.warn("{} tried to send an empty message", this.player.getScoreboardName());
          } else if (this.getCraftPlayer().isConversing()) {
@@ -13593,7 +13593,7 @@ index 55b100b172f4860755197f3d3f0ebc5227c301fc..d10bf59dab9ed3be4a43dcd0f567668c
              final String conversationInput = rawMessage;
              this.server.processQueue.add(() -> ServerGamePacketListenerImpl.this.getCraftPlayer().acceptConversationInput(conversationInput));
          } else if (this.player.getChatVisibility() == ChatVisiblity.SYSTEM) { // Re-add "Command Only" flag check
-@@ -2890,8 +2935,25 @@ public class ServerGamePacketListenerImpl
+@@ -2895,8 +2940,25 @@ public class ServerGamePacketListenerImpl
      // Spigot end
  
      public void switchToConfig() {
@@ -13620,7 +13620,7 @@ index 55b100b172f4860755197f3d3f0ebc5227c301fc..d10bf59dab9ed3be4a43dcd0f567668c
          this.send(ClientboundStartConfigurationPacket.INSTANCE);
          this.connection.setupOutboundProtocol(ConfigurationProtocols.CLIENTBOUND);
      }
-@@ -2915,7 +2977,7 @@ public class ServerGamePacketListenerImpl
+@@ -2920,7 +2982,7 @@ public class ServerGamePacketListenerImpl
              }
              // Spigot end
              this.player.resetLastActionTime();
@@ -13629,7 +13629,7 @@ index 55b100b172f4860755197f3d3f0ebc5227c301fc..d10bf59dab9ed3be4a43dcd0f567668c
                  AABB targetBounds = target.getBoundingBox();
                  ItemStack mainHandItem = this.player.getMainHandItem();
                  if (this.player.isWithinAttackRange(mainHandItem, targetBounds, io.papermc.paper.configuration.GlobalConfiguration.get().misc.clientInteractionLeniencyDistance.or(3.0))) { // Paper - configurable lenience
-@@ -2958,7 +3020,7 @@ public class ServerGamePacketListenerImpl
+@@ -2963,7 +3025,7 @@ public class ServerGamePacketListenerImpl
              // Spigot end
              this.player.resetLastActionTime();
              this.player.setShiftKeyDown(packet.usingSecondaryAction());
@@ -13638,7 +13638,7 @@ index 55b100b172f4860755197f3d3f0ebc5227c301fc..d10bf59dab9ed3be4a43dcd0f567668c
                  AABB targetBounds = target.getBoundingBox();
                  if (this.player.isWithinEntityInteractionRange(targetBounds, io.papermc.paper.configuration.GlobalConfiguration.get().misc.clientInteractionLeniencyDistance.or(3.0))) { // Paper - configurable lenience value for interact range
                      InteractionHand hand = packet.hand();
-@@ -3063,6 +3125,12 @@ public class ServerGamePacketListenerImpl
+@@ -3068,6 +3130,12 @@ public class ServerGamePacketListenerImpl
          switch (action) {
              case PERFORM_RESPAWN:
                  if (this.player.wonGame) {
@@ -13651,7 +13651,7 @@ index 55b100b172f4860755197f3d3f0ebc5227c301fc..d10bf59dab9ed3be4a43dcd0f567668c
                      this.player.wonGame = false;
                      this.player = this.server.getPlayerList().respawn(this.player, true, Entity.RemovalReason.CHANGED_DIMENSION, RespawnReason.END_PORTAL); // CraftBukkit
                      this.resetPosition();
-@@ -3073,6 +3141,17 @@ public class ServerGamePacketListenerImpl
+@@ -3078,6 +3146,17 @@ public class ServerGamePacketListenerImpl
                          return;
                      }
  
@@ -13669,7 +13669,7 @@ index 55b100b172f4860755197f3d3f0ebc5227c301fc..d10bf59dab9ed3be4a43dcd0f567668c
                      this.player = this.server.getPlayerList().respawn(this.player, false, Entity.RemovalReason.KILLED, RespawnReason.DEATH); // CraftBukkit
                      this.resetPosition();
                      this.restartClientLoadTimerAfterRespawn();
-@@ -3621,7 +3700,14 @@ public class ServerGamePacketListenerImpl
+@@ -3626,7 +3705,14 @@ public class ServerGamePacketListenerImpl
          };
          List<String> lines = packet.lines().stream().map(lineLimiter).map(ChatFormatting::stripFormatting).collect(Collectors.toList());
          // Paper end - limit client sign length
@@ -13685,7 +13685,7 @@ index 55b100b172f4860755197f3d3f0ebc5227c301fc..d10bf59dab9ed3be4a43dcd0f567668c
      }
  
      private void updateSignText(final ServerboundSignUpdatePacket packet, final List<FilteredText> lines) {
-@@ -3778,7 +3864,7 @@ public class ServerGamePacketListenerImpl
+@@ -3783,7 +3869,7 @@ public class ServerGamePacketListenerImpl
          this.chatMessageChain
              .append(
                  () -> {
@@ -13694,7 +13694,7 @@ index 55b100b172f4860755197f3d3f0ebc5227c301fc..d10bf59dab9ed3be4a43dcd0f567668c
                      this.player.setChatSession(chatSession);
                      this.server
                          .getPlayerList()
-@@ -3886,19 +3972,7 @@ public class ServerGamePacketListenerImpl
+@@ -3891,19 +3977,7 @@ public class ServerGamePacketListenerImpl
  
      @Override
      public void disconnectAsync(final net.minecraft.network.DisconnectionDetails disconnectionInfo) {
