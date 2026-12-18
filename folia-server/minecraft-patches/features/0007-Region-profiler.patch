@@ -1402,10 +1402,10 @@ index b7a9d07e49511773ba6d9ceb6603be3596e9ba53..b098801c88e824e9afe204638ccfe3e1
  
      private static <T extends BlockEntity> BlockEntityType<T> register(
 diff --git a/net/minecraft/world/level/chunk/LevelChunk.java b/net/minecraft/world/level/chunk/LevelChunk.java
-index cb072495da4b3c1b518b608e913af3ac3a35e41c..1a7ea01f8da65cb8cd5aa661e81178d74cfae9bf 100644
+index 94f2c5e0a0f73ef21f10d6c8546700a7a3504299..b1e6a6a577cd77fa5b52cc2a69c344df4a2a604e 100644
 --- a/net/minecraft/world/level/chunk/LevelChunk.java
 +++ b/net/minecraft/world/level/chunk/LevelChunk.java
-@@ -942,9 +942,12 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
+@@ -937,9 +937,12 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
              if (!this.blockEntity.isRemoved() && this.blockEntity.hasLevel()) {
                  BlockPos pos = this.blockEntity.getBlockPos();
                  if (LevelChunk.this.isTicking(pos)) {
@@ -1418,7 +1418,7 @@ index cb072495da4b3c1b518b608e913af3ac3a35e41c..1a7ea01f8da65cb8cd5aa661e81178d7
                          BlockState blockState = LevelChunk.this.getBlockState(pos);
                          if (this.blockEntity.getType().isValid(blockState)) {
                              this.ticker.tick(LevelChunk.this.level, this.blockEntity.getBlockPos(), blockState, this.blockEntity);
-@@ -964,6 +967,7 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
+@@ -959,6 +962,7 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
                                  );
                              } // Paper - Remove the Block Entity if it's invalid
                          }
