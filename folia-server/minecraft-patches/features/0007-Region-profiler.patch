@@ -1259,7 +1259,7 @@ index ed4f6b9edf401f90965661db198b03488ed781eb..600e004df5014053bfcbd2abc5283fb5
      }
  
 diff --git a/net/minecraft/server/players/PlayerList.java b/net/minecraft/server/players/PlayerList.java
-index 5e1d1b7f09bb3e36be12b903cbcfd0024a8abd5a..65e5ddebf09fac0d37f8d23b3ce29feabf5f6c24 100644
+index 84a9e01a19dc2d576bd90cccdfe7361df2c7bd59..8047f5cd024c8b5d90a7b8d1f96d0608b3474271 100644
 --- a/net/minecraft/server/players/PlayerList.java
 +++ b/net/minecraft/server/players/PlayerList.java
 @@ -1037,6 +1037,7 @@ public abstract class PlayerList {
