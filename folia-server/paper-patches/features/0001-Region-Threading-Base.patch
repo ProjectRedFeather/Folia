@@ -736,7 +736,7 @@ index 0a27b468560ccf4b9588cd12d50c02e442f3024f..6369b13e1fcdbdb25dd9d6e4d3bffded
          ComponentLogger logger = ComponentLogger.logger(jul.getName());
          PluginProviderContext context = PluginProviderContextImpl.create(configuration, logger, source);
 diff --git a/src/main/java/io/papermc/paper/plugin/provider/type/spigot/SpigotPluginProviderFactory.java b/src/main/java/io/papermc/paper/plugin/provider/type/spigot/SpigotPluginProviderFactory.java
-index 5c40c3d0ea8e1e59d39d5f4da6377309119e784b..6ef0042a355c65262bdb89dcf151bd644653216d 100644
+index 7ca60b1f8da7f70a5c05ab56f58db9ebbb47dedf..eb21c8917c457f97949c592ed168a8ca51dc1a69 100644
 --- a/src/main/java/io/papermc/paper/plugin/provider/type/spigot/SpigotPluginProviderFactory.java
 +++ b/src/main/java/io/papermc/paper/plugin/provider/type/spigot/SpigotPluginProviderFactory.java
 @@ -26,6 +26,11 @@ class SpigotPluginProviderFactory implements PluginTypeFactory<SpigotPluginProvi
@@ -751,7 +751,7 @@ index 5c40c3d0ea8e1e59d39d5f4da6377309119e784b..6ef0042a355c65262bdb89dcf151bd64
          // Copied from SimplePluginManager#loadPlugins
          // Spigot doesn't validate the name when the config is created, and instead when the plugin is loaded.
          // Paper plugin configuration will do these checks in config serializer instead of when this is created.
-@@ -72,4 +77,3 @@ class SpigotPluginProviderFactory implements PluginTypeFactory<SpigotPluginProvi
+@@ -75,4 +80,3 @@ class SpigotPluginProviderFactory implements PluginTypeFactory<SpigotPluginProvi
          return descriptionFile;
      }
  }
