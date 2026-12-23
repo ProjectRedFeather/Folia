@@ -30,7 +30,7 @@ index 68b8f9130c621ae1bd08e143c80d9122bf6967ad..e5d31dd1cad9cac7304f2e306282bedf
          }
      }
 diff --git a/ca/spottedleaf/moonrise/paper/PaperHooks.java b/ca/spottedleaf/moonrise/paper/PaperHooks.java
-index 121ce8bba3cd654427135e5f44cc75c8ea7c62ba..66e5782179dc584740aa9b529319289343faa7ed 100644
+index 0db387ef4b739193c5f970c1a17e3a0ed5165e15..9c17c73562b7434d086f2e972a4188719b388da3 100644
 --- a/ca/spottedleaf/moonrise/paper/PaperHooks.java
 +++ b/ca/spottedleaf/moonrise/paper/PaperHooks.java
 @@ -114,7 +114,7 @@ public final class PaperHooks extends BaseChunkSystemHooks implements PlatformHo
