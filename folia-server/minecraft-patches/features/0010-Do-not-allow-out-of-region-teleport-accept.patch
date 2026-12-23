@@ -6,10 +6,10 @@ Subject: [PATCH] Do not allow out of region teleport accept
 This may occur when passenger desync happens.
 
 diff --git a/net/minecraft/server/network/ServerGamePacketListenerImpl.java b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
-index 93db67f58d2537a4364a01a328ebded6dfa98cf5..063bf9ee3eaaeee962c8b4d85088e70971eaba3d 100644
+index be56d9e98d747c65613bdb2e67797bc889cdecc8..8550cebbf23a2298855d19d73a554972bc185986 100644
 --- a/net/minecraft/server/network/ServerGamePacketListenerImpl.java
 +++ b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
-@@ -832,6 +832,19 @@ public class ServerGamePacketListenerImpl
+@@ -835,6 +835,19 @@ public class ServerGamePacketListenerImpl
                  return;
              }
  

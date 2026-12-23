@@ -1324,7 +1324,7 @@ index 9cd12e7781349a2d0b1dd2c41651409af1684db5..1dd323e48ac85e607051026b16170aab
          }
      }
 diff --git a/net/minecraft/world/level/Level.java b/net/minecraft/world/level/Level.java
-index 8967ed95fc01884610cda03cee15acb4572453ff..4ceb5eeb0d2432c6bde6e27d08ae017d9c2679be 100644
+index 7103a30b2774f79d9e804555def9991e682c6425..90433db293e5c7d0dead8a0cedf2abb947018c58 100644
 --- a/net/minecraft/world/level/Level.java
 +++ b/net/minecraft/world/level/Level.java
 @@ -188,6 +188,9 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
@@ -1337,7 +1337,7 @@ index 8967ed95fc01884610cda03cee15acb4572453ff..4ceb5eeb0d2432c6bde6e27d08ae017d
  
      @Override
      public final void moonrise$setEntityLookup(final ca.spottedleaf.moonrise.patches.chunk_system.level.entity.EntityLookup entityLookup) {
-@@ -874,6 +877,9 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
+@@ -879,6 +882,9 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
          this.damageSources = new DamageSources(registryAccess);
          this.entityLookup = new ca.spottedleaf.moonrise.patches.chunk_system.level.entity.dfl.DefaultEntityLookup(this); // Paper - rewrite chunk system
          this.chunkPacketBlockController = this.paperConfig().anticheat.antiXray.enabled ? new io.papermc.paper.antixray.ChunkPacketBlockControllerAntiXray(this, executor) : io.papermc.paper.antixray.ChunkPacketBlockController.NO_OPERATION_INSTANCE; // Paper - Anti-Xray
@@ -1347,7 +1347,7 @@ index 8967ed95fc01884610cda03cee15acb4572453ff..4ceb5eeb0d2432c6bde6e27d08ae017d
      }
  
      public int getNextEntityId() {
-@@ -1529,11 +1535,15 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
+@@ -1534,11 +1540,15 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
      }
  
      public void tickBlockEntities() {
@@ -1363,7 +1363,7 @@ index 8967ed95fc01884610cda03cee15acb4572453ff..4ceb5eeb0d2432c6bde6e27d08ae017d
          // Paper - Fix MC-117075 use removeAll - remove iterator in favour of indexed for loop, ensuring compile error if something uses iter incorrectly
          boolean tickBlockEntities = this.tickRateManager().runsNormally();
  
-@@ -1560,6 +1570,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
+@@ -1565,6 +1575,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
              blockEntityTickers.removeAll(toRemove); // Folia - regionised ticking
          }
          // Paper end - Fix MC-117075 use removeAll
